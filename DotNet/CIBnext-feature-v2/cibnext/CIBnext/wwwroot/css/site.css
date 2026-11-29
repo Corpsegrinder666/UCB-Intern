@@ -1,3 +1,14 @@
+/* =========================================================
+   CIBnext - Global Styles
+   ========================================================= */
+
+:root {
+    --fieldset-border: #8fa898;
+    --box-border: #b3c3b9;
+    --input-border: #b4bfcc;
+    --table-border: #c3cfdd;
+}
+
 html {
     font-size: 14px;
     position: relative;
@@ -18,10 +29,10 @@ html {
 
 body {
     margin-bottom: 60px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 14px;
     background: #f4f6f9;
-    color: #333;
+    color: #263445;
 }
 
 .btn:focus,
@@ -44,32 +55,48 @@ body {
 }
 
 /* =========================================================
-   CIBnext - Shared Form Styles
+   Shared Form Styles
    ========================================================= */
 
 .title,
 .page-title {
-    font-family: Tahoma, sans-serif;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 8px;
-    border-bottom: 1px solid #999;
-    background: #f4f4ee;
-    margin-bottom: 10px;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #17202a;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    background: #fff;
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(31, 45, 61, 0.05);
 }
 
-fieldset,
-.section {
-    border: 1px solid #b5b5a5;
-    margin-top: 5px;
-    margin-bottom: 10px;
+/* The fieldset is the single card. .section is only a layout wrapper. */
+
+fieldset {
+    border: 1px solid var(--fieldset-border);
+    margin-top: 10px;
+    margin-bottom: 14px;
     padding: 10px;
     background: #edf4ef;
+    border-radius: 10px;
+}
+
+.section {
+    margin-top: 10px;
+    margin-bottom: 14px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 legend {
-    font-family: Tahoma, sans-serif;
-    font-size: 14px;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #263746;
     padding: 0 5px;
 }
 
@@ -81,18 +108,37 @@ td {
     padding: 3px;
 }
 
+/* ---------------------------------------------------------
+   Address cards
+   The parent of the cards becomes a grid, so the cards have
+   equal widths, equal gaps, and the first/last card line up
+   exactly with the padding of the outer card.
+   Pages set --address-cols (default 3).
+   --------------------------------------------------------- */
+
 .address-box {
-    display: inline-block;
-    vertical-align: top;
-    width: 32%;
-    padding: 5px;
-    border: 1px solid #b5b5a5;
-    box-sizing: border-box;
+    min-width: 0;
+    margin: 12px 0 0;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--box-border);
+    border-radius: 8px;
+    background: #f9fbf9;
+    box-shadow: 0 1px 4px rgba(35, 65, 45, .06);
 }
 
     .address-box h4 {
         margin-top: 8px;
         margin-bottom: 8px;
+    }
+
+:is(fieldset, div, section, form):has(> .address-box) {
+    display: grid;
+    grid-template-columns: repeat(var(--address-cols, 3), minmax(0, 1fr));
+    column-gap: 12px;
+}
+
+    :is(fieldset, div, section, form):has(> .address-box) > :not(.address-box):not(legend) {
+        grid-column: 1 / -1;
     }
 
 .auto-code {
@@ -119,59 +165,129 @@ td {
 }
 
 /* =========================================================
-   CIBnext - Shared Input & Dropdown Styles
+   Shared Inputs and Dropdowns
    ========================================================= */
 
 input,
 select,
 textarea {
-    color: #222 !important;
-    background-color: #fff;
+    color: #263445 !important;
+    background-color: #fafbfc;
 }
 
     input::placeholder,
     textarea::placeholder {
-        color: #555 !important;
+        color: #7b8794 !important;
         opacity: 1;
     }
 
 select {
-    color: #222 !important;
+    color: #263445 !important;
 }
 
     select option {
-        color: #222;
+        color: #263445;
         background-color: #fff;
     }
 
         select option[value=""] {
-            color: #555;
+            color: #7b8794;
         }
 
 input[readonly],
 textarea[readonly] {
-    color: #222 !important;
-    background-color: #eee;
+    color: #667085 !important;
+    background-color: #eef0f2;
 }
 
 input:disabled,
 select:disabled,
 textarea:disabled {
-    color: #666 !important;
-    background-color: #eee;
+    color: #667085 !important;
+    background-color: #eef0f2;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    color: #111 !important;
+/* Modern input appearance, without changing dimensions */
+
+.personal-information-page input:not([type="checkbox"]):not([type="radio"]),
+.personal-information-page select,
+.personal-information-page textarea,
+.institution-information-page input:not([type="checkbox"]):not([type="radio"]),
+.institution-information-page select,
+.institution-information-page textarea,
+.owner-links-page input:not([type="checkbox"]):not([type="radio"]),
+.owner-links-page select,
+.owner-links-page textarea,
+.add-personal-information-page input:not([type="checkbox"]):not([type="radio"]),
+.add-personal-information-page select,
+.add-personal-information-page textarea,
+.add-institution-information-page input:not([type="checkbox"]):not([type="radio"]),
+.add-institution-information-page select,
+.add-institution-information-page textarea,
+.add-installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
+.add-installment-contract-page select,
+.add-installment-contract-page textarea,
+.add-non-installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
+.add-non-installment-contract-page select,
+.add-non-installment-contract-page textarea,
+.contract-links-page input:not([type="checkbox"]):not([type="radio"]),
+.contract-links-page select,
+.contract-links-page textarea,
+.installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
+.installment-contract-page select,
+.non-installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
+.non-installment-contract-page select,
+.borrower-section input,
+.borrower-section select,
+.contracts-need-reported-page input,
+.contracts-need-reported-page select,
+.contracts-ready-reported-page input,
+.contracts-ready-reported-page select {
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: #fafbfc;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
+
+    .personal-information-page input:focus,
+    .personal-information-page select:focus,
+    .personal-information-page textarea:focus,
+    .institution-information-page input:focus,
+    .institution-information-page select:focus,
+    .institution-information-page textarea:focus,
+    .owner-links-page input:focus,
+    .owner-links-page select:focus,
+    .owner-links-page textarea:focus,
+    .add-personal-information-page input:focus,
+    .add-personal-information-page select:focus,
+    .add-personal-information-page textarea:focus,
+    .add-institution-information-page input:focus,
+    .add-institution-information-page select:focus,
+    .add-institution-information-page textarea:focus,
+    .add-installment-contract-page input:focus,
+    .add-installment-contract-page select:focus,
+    .add-installment-contract-page textarea:focus,
+    .add-non-installment-contract-page input:focus,
+    .add-non-installment-contract-page select:focus,
+    .add-non-installment-contract-page textarea:focus,
+    .contract-links-page input:focus,
+    .contract-links-page select:focus,
+    .contract-links-page textarea:focus,
+    .installment-contract-page input:focus,
+    .installment-contract-page select:focus,
+    .non-installment-contract-page input:focus,
+    .non-installment-contract-page select:focus {
+        border-color: #E31B23;
+        box-shadow: 0 0 0 3px rgba(227, 27, 35, .10);
+        outline: none;
+    }
 
 /* =========================================================
-   CIBnext - Shared Professional Buttons
+   Shared Buttons
+   Original button colours and dimensions retained.
+   vertical-align: middle keeps every button (button, input
+   and link) on the same line in a row.
    ========================================================= */
-
-/* Common button appearance */
 
 .btn-save,
 .btn-exit,
@@ -188,18 +304,17 @@ textarea:focus {
     padding: 6px 15px;
     border: 1px solid transparent;
     border-radius: 4px;
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.3;
     text-decoration: none;
     text-align: center;
     white-space: nowrap;
+    vertical-align: middle;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
-
-/* Save / Add / Update */
 
 .btn-save,
 .add-personal-information-page .btn-save,
@@ -221,8 +336,6 @@ textarea:focus {
         color: #fff !important;
     }
 
-/* Exit / Cancel */
-
 .btn-exit,
 .add-personal-information-page .btn-exit,
 .add-institution-information-page a.form-button,
@@ -243,8 +356,6 @@ textarea:focus {
         color: #222 !important;
     }
 
-/* General action buttons: Search, Refresh, Find, View */
-
 .btn-small,
 .form-button,
 .add-installment-contract-page .find-btn {
@@ -261,26 +372,25 @@ textarea:focus {
         color: #173a60 !important;
     }
 
-/* Add buttons */
+/* Add buttons (only outside the record table, so row links are handled separately) */
 
-.owner-links-page a[href*="Add"],
-.installment-contract-page a[href*="Add"],
-.non-installment-contract-page a[href*="Add"], {
+.owner-links-page a[href*="Add"]:not(td a),
+.installment-contract-page a[href*="Add"]:not(td a),
+.non-installment-contract-page a[href*="Add"]:not(td a),
+.contract-links-page a[href*="Add"]:not(td a) {
     background: #2e7d32;
     border-color: #256629;
     color: #fff !important;
 }
 
-    .owner-links-page a[href*="Add"]:hover,
-    .installment-contract-page a[href*="Add"]:hover,
-    .non-installment-contract-page a[href*="Add"]:hover,
-    .contract-links-page a[href*="Add"]:hover {
+    .owner-links-page a[href*="Add"]:not(td a):hover,
+    .installment-contract-page a[href*="Add"]:not(td a):hover,
+    .non-installment-contract-page a[href*="Add"]:not(td a):hover,
+    .contract-links-page a[href*="Add"]:not(td a):hover {
         background: #1b5e20;
         border-color: #174d1b;
         color: #fff !important;
     }
-
-/* Delete buttons */
 
 button[data-owner-delete-open],
 button[data-installment-delete-open],
@@ -310,34 +420,187 @@ button[id*="DeleteButton"] {
         color: #fff !important;
     }
 
-/* Button focus and active states */
-
 .btn-save:focus-visible,
 .btn-exit:focus-visible,
 .btn-small:focus-visible,
 .form-button:focus-visible,
 .add-installment-contract-page .btn:focus-visible,
 .add-non-installment-contract-page .btn:focus-visible {
-    outline: 3px solid rgba(37, 140, 251, 0.25);
+    outline: 3px solid rgba(37, 140, 251, .25);
     outline-offset: 2px;
-}
-
-.btn-save:active,
-.btn-exit:active,
-.btn-small:active,
-.form-button:active {
-    transform: translateY(1px);
 }
 
 button:disabled,
 .btn:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: not-allowed;
-    transform: none;
 }
 
+/* ---------------------------------------------------------
+   Go to Error List, Back and Download buttons
+   Links inside tables, pagination and the error list pages
+   are excluded from the orange "Go to Error List" rule
+   (they matched href*="Error" before, which turned the
+   error list's Clear link and page numbers orange).
+   --------------------------------------------------------- */
+
+.error-list-link,
+.goto-error-list,
+.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)),
+.back-btn,
+.btn-back,
+.error-back-link,
+.content a[href*="Back"],
+.download-btn,
+.btn-download,
+.export-btn,
+.content a[href*="Download" i],
+.content a[href*="Export" i],
+.content button[id*="download" i],
+.content button[id*="export" i] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 6px 15px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+/* Go to Error List: orange */
+.error-list-link,
+.goto-error-list,
+.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)) {
+    background: #e65100;
+    border-color: #bf4400;
+    color: #fff !important;
+}
+
+    .error-list-link:hover,
+    .goto-error-list:hover,
+    .content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)):hover {
+        background: #bf360c;
+        border-color: #a32f0a;
+        color: #fff !important;
+    }
+
+/* Back: blue-grey */
+.back-btn,
+.btn-back,
+.error-back-link,
+.content a[href*="Back"] {
+    background: #455a64;
+    border-color: #37474f;
+    color: #fff !important;
+}
+
+    .back-btn:hover,
+    .btn-back:hover,
+    .error-back-link:hover,
+    .content a[href*="Back"]:hover {
+        background: #37474f;
+        border-color: #263238;
+        color: #fff !important;
+    }
+
+/* Download: teal */
+.download-btn,
+.btn-download,
+.export-btn,
+.content a[href*="Download" i],
+.content a[href*="Export" i],
+.content button[id*="download" i],
+.content button[id*="export" i] {
+    background: #00796b;
+    border-color: #00665a;
+    color: #fff !important;
+}
+
+    .download-btn:hover,
+    .btn-download:hover,
+    .export-btn:hover,
+    .content a[href*="Download" i]:hover,
+    .content a[href*="Export" i]:hover,
+    .content button[id*="download" i]:hover,
+    .content button[id*="export" i]:hover {
+        background: #00574b;
+        border-color: #004a40;
+        color: #fff !important;
+    }
+
+/* ---------------------------------------------------------
+   Error List pages: Back and Clear buttons
+   An error list page is detected by structure: it uses the
+   Personal / Institution page wrapper (or any class containing
+   "error-list") but has NO post form (the normal list pages
+   have a post form for the record table).
+   - Back  : blue-grey button
+   - Clear : red button (link that points to the error list)
+   Links inside tables and pagination are not touched.
+   --------------------------------------------------------- */
+
+:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a),
+[class*="error-list-page"] a:not(td a):not(.pagination a),
+.btn-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 6px 15px;
+    border: 1px solid #37474f;
+    border-radius: 4px;
+    background: #455a64;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):hover,
+    [class*="error-list-page"] a:not(td a):not(.pagination a):hover {
+        background: #37474f;
+        border-color: #263238;
+        color: #fff !important;
+    }
+
+/* Clear = the link that points back to the error list itself */
+:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a),
+[class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a),
+.btn-clear {
+    background: #c62828;
+    border-color: #a51f1f;
+    color: #fff !important;
+}
+
+    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a):hover,
+    [class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a):hover,
+    .btn-clear:hover {
+        background: #a51f1f;
+        border-color: #851818;
+        color: #fff !important;
+    }
+
 /* =========================================================
-   CIBnext - Shared Message Popup
+   Message Popup
    ========================================================= */
 
 .message-overlay {
@@ -348,8 +611,7 @@ button:disabled,
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, 0.55);
-    box-sizing: border-box;
+    background: rgba(0, 0, 0, .55);
 }
 
     .message-overlay.hidden {
@@ -360,10 +622,10 @@ button:disabled,
     width: 100%;
     max-width: 500px;
     background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
     overflow: hidden;
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
 .message-header {
@@ -372,32 +634,27 @@ button:disabled,
     align-items: center;
     gap: 12px;
     padding: 14px 20px;
-    background: #fbe9e7;
-    border-bottom: 1px solid #efc7c3;
-    color: #b71c1c;
+    background: #b71c1c;
+    border-bottom: 1px solid #8e0000;
+    color: #fff;
 }
 
     .message-header h3 {
         margin: 0;
-        padding: 0;
-        color: inherit;
         font-size: 18px;
         font-weight: 600;
+        color: inherit;
     }
 
 .message-close {
     flex-shrink: 0;
     border: none;
     background: transparent;
-    color: #555;
+    color: #fff;
     font-size: 26px;
     line-height: 1;
     cursor: pointer;
 }
-
-    .message-close:hover {
-        color: #111;
-    }
 
 .message-body {
     padding: 20px;
@@ -412,7 +669,7 @@ button:disabled,
 .message-footer {
     padding: 12px 20px;
     text-align: right;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid #eee;
     background: #fafafa;
 }
 
@@ -423,7 +680,7 @@ button:disabled,
     border-radius: 4px;
     background: #b71c1c;
     color: #fff;
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -433,8 +690,6 @@ button:disabled,
     .message-button:hover {
         background: #8e0000;
     }
-
-/* Popup variants */
 
 .message-overlay .message-dialog .message-header,
 .message-overlay .message-dialog .message-header.error,
@@ -488,7 +743,7 @@ button:disabled,
 }
 
 /* =========================================================
-   CIBnext - Delete Confirmation Dialog
+   Delete Confirmation Dialog
    ========================================================= */
 
 .confirm-buttons {
@@ -504,7 +759,7 @@ button:disabled,
     border: none;
     border-radius: 4px;
     color: #fff;
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -527,7 +782,7 @@ button:disabled,
     }
 
 /* =========================================================
-   CIBnext - Pagination
+   Pagination (same look on every page, including error lists)
    ========================================================= */
 
 .pagination {
@@ -535,6 +790,7 @@ button:disabled,
     align-items: center;
     flex-wrap: wrap;
     gap: 4px;
+    margin-top: 8px;
 }
 
     .pagination a,
@@ -542,7 +798,7 @@ button:disabled,
         display: inline-block;
         padding: 4px 9px;
         margin-right: 2px;
-        border-radius: 3px;
+        border-radius: 5px;
         text-decoration: none;
     }
 
@@ -564,7 +820,7 @@ button:disabled,
     }
 
 /* =========================================================
-   Legacy Validation Popup Compatibility
+   Legacy Validation Popup
    ========================================================= */
 
 .validation-modal {
@@ -573,7 +829,7 @@ button:disabled,
     z-index: 1055;
     inset: 0;
     padding: 20px;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, .5);
     align-items: center;
     justify-content: center;
 }
@@ -585,9 +841,9 @@ button:disabled,
 .validation-modal-content {
     width: 100%;
     max-width: 500px;
-    background-color: #fff;
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
     overflow: hidden;
 }
 
@@ -596,7 +852,7 @@ button:disabled,
     justify-content: space-between;
     align-items: center;
     padding: 14px 18px;
-    background-color: #f2dede;
+    background: #f2dede;
     border-bottom: 1px solid #e5c6c6;
 }
 
@@ -632,17 +888,18 @@ button:disabled,
         padding: 7px 18px;
         border: none;
         border-radius: 4px;
-        background-color: #337ab7;
-        color: white;
+        background: #337ab7;
+        color: #fff;
         cursor: pointer;
     }
 
         .validation-modal-footer button:hover {
-            background-color: #286090;
+            background: #286090;
         }
 
 /* =========================================================
-   CIBnext - Login Page
+   Login Page
+   Original login styling retained
    ========================================================= */
 
 .login-page,
@@ -761,7 +1018,7 @@ button:disabled,
         background: #fff;
         padding: 44px 46px;
         border-radius: 14px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, .08);
         text-align: center;
     }
 
@@ -833,7 +1090,7 @@ button:disabled,
 
         .login-page .input-wrap:focus-within {
             border-color: #E31B23;
-            box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+            box-shadow: 0 0 0 3px rgba(227, 27, 35, .1);
         }
 
         .login-page .input-wrap svg {
@@ -880,7 +1137,7 @@ button:disabled,
         }
 
         .login-page .login-btn:focus-visible {
-            outline: 3px solid rgba(227, 27, 35, 0.3);
+            outline: 3px solid rgba(227, 27, 35, .3);
             outline-offset: 3px;
         }
 
@@ -920,13 +1177,13 @@ button:disabled,
     }
 
 /* =========================================================
-   CIBnext - Main Layout
+   Main Application Layout
    ========================================================= */
 
 .header {
     height: 72px;
     background: linear-gradient(90deg, #d81e26 0%, #a3141b 100%);
-    color: white;
+    color: #fff;
     padding: 0 28px;
     display: flex;
     justify-content: space-between;
@@ -961,7 +1218,7 @@ button:disabled,
     }
 
 .logout-btn {
-    color: white;
+    color: #fff;
     text-decoration: none;
     font-size: 13.5px;
     font-weight: 600;
@@ -975,12 +1232,12 @@ button:disabled,
 }
 
     .logout-btn:hover {
-        background: white;
+        background: #fff;
         color: #C40F1E;
     }
 
 .info-bar {
-    background: #ffffff;
+    background: #fff;
     min-height: 48px;
     display: flex;
     flex-wrap: wrap;
@@ -1016,7 +1273,7 @@ button:disabled,
 
 .sidebar {
     width: 280px;
-    background: #ffffff;
+    background: #fff;
     border-right: 1px solid #eef0f2;
     padding: 18px 12px;
     position: relative;
@@ -1041,7 +1298,7 @@ button:disabled,
     width: 30px;
     height: 30px;
     background: #E31B23;
-    border: 2px solid #ffffff;
+    border: 2px solid #fff;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1050,7 +1307,7 @@ button:disabled,
     z-index: 20;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
     transition: transform .2s ease, background .15s ease;
-    color: #ffffff;
+    color: #fff;
 }
 
     .sidebar-toggle:hover {
@@ -1061,7 +1318,7 @@ button:disabled,
     .sidebar-toggle svg {
         width: 16px;
         height: 16px;
-        stroke: #ffffff;
+        stroke: #fff;
         stroke-width: 3;
         transition: transform .2s ease;
     }
@@ -1167,12 +1424,10 @@ button:disabled,
 
 .content {
     flex: 1;
-    background: #f8fafc;
+    background: #f4f6f9;
     padding: 26px;
     min-width: 0;
 }
-
-/* Footer */
 
 .footer {
     position: absolute;
@@ -1215,10 +1470,10 @@ button:disabled,
 }
 
 .dashboard-card {
-    background: #ffffff;
+    background: #fff;
     border-radius: 14px;
     padding: 40px 36px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
     text-align: center;
     min-height: 560px;
     display: flex;
@@ -1284,44 +1539,50 @@ button:disabled,
 .access-denied-link {
     padding: 10px 20px;
     background: #E31B23;
-    color: white;
+    color: #fff;
     text-decoration: none;
     border-radius: 5px;
 }
-
-
 
 /* =========================================================
    Personal Information Page
    ========================================================= */
 
 .personal-information-page {
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
 }
 
     .personal-information-page .page-title,
     .personal-information-page .title {
-        font-size: 30px;
-        font-weight: bold;
-        padding: 5px;
-        border-bottom: 1px solid #999;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        color: #17202a;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
 
     .personal-information-page .section {
-        border: 1px solid #b8b8a8;
-        background: #edf4ef;
-        padding: 10px;
-        margin-top: 5px;
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
 
     .personal-information-page fieldset {
-        border: 1px solid #b8b8a8;
+        border: 1px solid var(--fieldset-border);
         padding: 10px;
+        background: #edf4ef;
+        border-radius: 10px;
     }
 
     .personal-information-page legend {
-        font-size: 18px;
+        font-size: 15px;
+        font-weight: 600;
         padding: 0 5px;
     }
 
@@ -1332,19 +1593,23 @@ button:disabled,
     }
 
     .personal-information-page th {
-        background: #cdd8ea;
-        border: 1px solid #666;
+        background: #dce6f2;
+        border: 1px solid #c8d2df;
         padding: 3px;
+        color: #263746;
+        font-weight: 600;
     }
 
     .personal-information-page td {
-        border: 1px solid #666;
+        border: 1px solid #d6dce2;
         padding: 6px;
+        background: #fff;
     }
 
     .personal-information-page form[method="get"] table,
     .personal-information-page form[method="get"] td {
         border: none;
+        background: transparent;
     }
 
     .personal-information-page .personal-information-empty {
@@ -1355,32 +1620,37 @@ button:disabled,
         margin-top: 8px;
     }
 
-
 /* =========================================================
    Add Personal Information Page
    ========================================================= */
 
 .add-personal-information-page {
-    font-family: Tahoma, sans-serif;
+    --address-cols: 3;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
 }
 
     .add-personal-information-page .title {
-        font-size: 16px;
-        font-weight: bold;
-        padding: 8px;
-        border-bottom: 1px solid #999;
-        background: #f4f4ee;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
 
     .add-personal-information-page fieldset {
-        border: 1px solid #b5b5a5;
-        margin-top: 5px;
+        border: 1px solid var(--fieldset-border);
+        margin-top: 10px;
         background: #edf4ef;
+        border-radius: 10px;
+        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
     }
 
     .add-personal-information-page legend {
-        font-size: 14px;
+        font-size: 15px;
+        font-weight: 600;
         padding: 0 5px;
     }
 
@@ -1396,7 +1666,6 @@ button:disabled,
     .add-personal-information-page select {
         width: 180px;
         height: 22px;
-        box-sizing: border-box;
     }
 
     .add-personal-information-page .branch-select {
@@ -1407,20 +1676,6 @@ button:disabled,
         width: 150px;
     }
 
-    .add-personal-information-page .address-box {
-        border: 1px solid #b5b5a5;
-        padding: 5px;
-        width: 32%;
-        display: inline-block;
-        vertical-align: top;
-        box-sizing: border-box;
-    }
-
-        .add-personal-information-page .address-box h4 {
-            margin-top: 8px;
-            margin-bottom: 8px;
-        }
-
     .add-personal-information-page .btn {
         display: inline-flex;
         align-items: center;
@@ -1429,7 +1684,7 @@ button:disabled,
         padding: 7px 18px;
         border: 1px solid transparent;
         border-radius: 4px;
-        font-family: Tahoma, sans-serif;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
@@ -1439,12 +1694,12 @@ button:disabled,
     .add-personal-information-page .btn-save {
         background: #2e7d32;
         border-color: #256629;
-        color: white !important;
+        color: #fff !important;
     }
 
         .add-personal-information-page .btn-save:hover {
             background: #1b5e20;
-            color: white !important;
+            color: #fff !important;
         }
 
     .add-personal-information-page .btn-exit {
@@ -1466,7 +1721,6 @@ button:disabled,
         background: #eee;
         color: #666;
         border: 1px solid #999;
-        box-sizing: border-box;
     }
 
     .add-personal-information-page .label-hint {
@@ -1494,38 +1748,44 @@ button:disabled,
             background: #8e0000;
         }
 
-
 /* =========================================================
    Institution Information Page
    ========================================================= */
 
 .institution-information-page {
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
 }
 
     .institution-information-page .page-title,
     .institution-information-page .title {
-        font-size: 30px;
-        font-weight: bold;
-        padding: 5px;
-        border-bottom: 1px solid #999;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
 
     .institution-information-page .section {
-        border: 1px solid #b8b8a8;
-        background: #edf4ef;
-        padding: 10px;
-        margin-top: 5px;
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
 
     .institution-information-page fieldset {
-        border: 1px solid #b8b8a8;
+        border: 1px solid var(--fieldset-border);
         padding: 10px;
+        background: #edf4ef;
+        border-radius: 10px;
     }
 
     .institution-information-page legend {
-        font-size: 18px;
+        font-size: 15px;
+        font-weight: 600;
         padding: 0 5px;
     }
 
@@ -1536,19 +1796,21 @@ button:disabled,
     }
 
     .institution-information-page th {
-        background: #cdd8ea;
-        border: 1px solid #666;
+        background: #dce6f2;
+        border: 1px solid #c8d2df;
         padding: 3px;
     }
 
     .institution-information-page td {
-        border: 1px solid #666;
+        border: 1px solid #d6dce2;
         padding: 6px;
+        background: #fff;
     }
 
     .institution-information-page .institution-search-table,
     .institution-information-page .institution-search-table td {
         border: none;
+        background: transparent;
     }
 
     .institution-information-page .institution-information-empty {
@@ -1559,67 +1821,65 @@ button:disabled,
         margin-top: 8px;
     }
 
-
 /* =========================================================
    Add Institution Information Page
    ========================================================= */
 
-.add-institution-information-page input,
-.add-institution-information-page select {
-    width: 180px;
-    height: 22px;
+.add-institution-information-page {
+    --address-cols: 2;
 }
 
-.add-institution-information-page .address-box {
-    border: 1px solid #b5b5a5;
-    padding: 5px;
-    width: 48%;
-    display: inline-block;
-    vertical-align: top;
-    box-sizing: border-box;
-}
-
-    .add-institution-information-page .address-box h4 {
-        margin-top: 8px;
-        margin-bottom: 8px;
+    .add-institution-information-page input,
+    .add-institution-information-page select {
+        width: 180px;
+        height: 22px;
     }
 
-.add-institution-information-page .auto-code {
-    display: inline-block;
-    width: 180px;
-    height: 22px;
-    line-height: 22px;
-    padding: 0 3px;
-    background: #eee;
-    color: #666;
-    border: 1px solid #999;
-    box-sizing: border-box;
-}
+    .add-institution-information-page fieldset {
+        background: #edf4ef;
+        border: 1px solid var(--fieldset-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+    }
 
-.add-institution-information-page .label-hint {
-    color: #06c;
-}
+    .add-institution-information-page legend {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+    }
 
-.add-institution-information-page .form-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 30px;
-    margin-top: 10px;
-    padding: 6px 15px;
-    border: 1px solid #b8c8dc;
-    border-radius: 4px;
-    background: #e8eef7;
-    color: #234a73 !important;
-    font-family: Tahoma, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-}
+    .add-institution-information-page .auto-code {
+        display: inline-block;
+        width: 180px;
+        height: 22px;
+        line-height: 22px;
+        padding: 0 3px;
+        background: #eee;
+        color: #666;
+        border: 1px solid #999;
+    }
 
+    .add-institution-information-page .label-hint {
+        color: #06c;
+    }
 
-
+    .add-institution-information-page .form-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 30px;
+        margin-top: 10px;
+        padding: 6px 15px;
+        border: 1px solid #b8c8dc;
+        border-radius: 4px;
+        background: #e8eef7;
+        color: #234a73 !important;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
 
 /* =========================================================
    Owner Links Page
@@ -1629,48 +1889,48 @@ button:disabled,
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
-    box-sizing: border-box;
 }
 
     .owner-links-page .page-title,
     .owner-links-page .title {
-        font-size: 30px;
-        font-weight: bold;
-        padding: 5px;
-        border-bottom: 1px solid #999;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
-
-    /* General section styling */
 
     .owner-links-page .section {
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        border: 1px solid #b8b8a8;
-        background: #edf4ef;
-        padding: 10px;
-        margin-top: 5px;
-        box-sizing: border-box;
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
 
     .owner-links-page fieldset {
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        border: 1px solid #b8b8a8;
+        border: 1px solid var(--fieldset-border);
         padding: 10px;
         box-sizing: border-box;
+        border-radius: 10px;
+        background: #edf4ef;
     }
 
     .owner-links-page legend {
-        font-size: 18px;
+        font-size: 15px;
+        font-weight: 600;
         padding: 0 5px;
     }
-
-    /* Search Option and Add Owner Link Information
-   Horizontal scrolling without changing the original layout */
 
     .owner-links-page > form > .section {
         overflow-x: auto;
@@ -1682,8 +1942,6 @@ button:disabled,
             min-width: 100%;
             max-width: none;
         }
-
-    /* Search Option */
 
     .owner-links-page .owner-search-table {
         width: 1000px;
@@ -1697,6 +1955,7 @@ button:disabled,
             border: none;
             padding: 5px 3px;
             white-space: nowrap;
+            background: transparent;
         }
 
         .owner-links-page .owner-search-table input,
@@ -1708,8 +1967,6 @@ button:disabled,
         .owner-links-page .owner-search-table tr + tr {
             margin-top: 5px;
         }
-
-    /* Add Owner Link Information */
 
     .owner-links-page .form-row {
         display: block;
@@ -1737,8 +1994,6 @@ button:disabled,
         color: #06c;
     }
 
-    /* Owner Information table */
-
     .owner-links-page .owner-record-table-wrapper {
         width: 100%;
         max-width: 100%;
@@ -1755,17 +2010,18 @@ button:disabled,
     }
 
         .owner-links-page .owner-record-table th {
-            background: #c9d5e8;
-            border: 1px solid #666;
+            background: #dce6f2;
+            border: 1px solid #c8d2df;
             padding: 5px;
             text-align: center;
         }
 
         .owner-links-page .owner-record-table td {
-            border: 1px solid #666;
+            border: 1px solid #d6dce2;
             padding: 5px;
             vertical-align: middle;
             overflow-wrap: anywhere;
+            background: #fff;
         }
 
     .owner-links-page .owner-empty-row {
@@ -1776,58 +2032,72 @@ button:disabled,
         margin-top: 8px;
     }
 
-/* Owner Links Responsive Styles */
-
-@media (max-width: 700px) {
-    .owner-links-page .page-title {
-        font-size: 24px;
-    }
-}
-
-@media (max-width: 480px) {
-    .owner-links-page .page-title {
-        font-size: 21px;
-    }
-}
-
-
-
-
 /* =========================================================
    Installment Contract Page
    ========================================================= */
 
-.installment-contract-page .installment-search-table,
-.installment-contract-page .installment-search-table td {
-    border: none;
+.installment-contract-page {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
-.installment-contract-page .installment-empty-row {
-    text-align: center;
-}
+    .installment-contract-page .page-title,
+    .installment-contract-page .title {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+    }
 
-.installment-contract-page .installment-pagination {
-    margin-top: 8px;
-}
+    .installment-contract-page .section {
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
 
-.installment-contract-page table:not(.installment-search-table) {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
+    .installment-contract-page fieldset {
+        background: #edf4ef;
+        border: 1px solid var(--fieldset-border);
+        border-radius: 10px;
+    }
 
-    .installment-contract-page table:not(.installment-search-table) th {
-        background: #c9d5e8;
-        border: 1px solid #666;
-        padding: 5px;
+    .installment-contract-page .installment-search-table,
+    .installment-contract-page .installment-search-table td {
+        border: none;
+        background: transparent;
+    }
+
+    .installment-contract-page .installment-empty-row {
         text-align: center;
     }
 
-    .installment-contract-page table:not(.installment-search-table) td {
-        border: 1px solid #666;
-        padding: 5px;
-        vertical-align: middle;
+    .installment-contract-page .installment-pagination {
+        margin-top: 8px;
     }
+
+    .installment-contract-page table:not(.installment-search-table) {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+        .installment-contract-page table:not(.installment-search-table) th {
+            background: #dce6f2;
+            border: 1px solid #c8d2df;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .installment-contract-page table:not(.installment-search-table) td {
+            border: 1px solid #d6dce2;
+            padding: 5px;
+            vertical-align: middle;
+            background: #fff;
+        }
 
 /* =========================================================
    Add Non-Installment Contract Page
@@ -1838,7 +2108,19 @@ button:disabled,
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
 }
+
+    .add-non-installment-contract-page .title,
+    .add-non-installment-contract-page .page-title {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+    }
 
     .add-non-installment-contract-page form {
         width: 100%;
@@ -1851,6 +2133,14 @@ button:disabled,
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
+        background: #edf4ef;
+        border: 1px solid var(--fieldset-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+    }
+
+    .add-non-installment-contract-page legend {
+        font-weight: 600;
     }
 
     .add-non-installment-contract-page .non-installment-contract-table {
@@ -1943,63 +2233,99 @@ button:disabled,
    Non-Installment Contract Page
    ========================================================= */
 
-.non-installment-contract-page .non-installment-search-table,
-.non-installment-contract-page .non-installment-search-table td {
-    border: none;
+.non-installment-contract-page {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
-.non-installment-contract-page .non-installment-empty-row {
-    text-align: center;
-}
+    .non-installment-contract-page .page-title,
+    .non-installment-contract-page .title {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+    }
 
-.non-installment-contract-page .non-installment-pagination {
-    margin-top: 8px;
-}
+    .non-installment-contract-page .section {
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
 
-.non-installment-contract-page table:not(.non-installment-search-table) {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
+    .non-installment-contract-page fieldset {
+        background: #edf4ef;
+        border: 1px solid var(--fieldset-border);
+        border-radius: 10px;
+    }
 
-    .non-installment-contract-page table:not(.non-installment-search-table) th {
-        background: #c9d5e8;
-        border: 1px solid #666;
-        padding: 5px;
+    .non-installment-contract-page .non-installment-search-table,
+    .non-installment-contract-page .non-installment-search-table td {
+        border: none;
+        background: transparent;
+    }
+
+    .non-installment-contract-page .non-installment-empty-row {
         text-align: center;
     }
 
-    .non-installment-contract-page table:not(.non-installment-search-table) td {
-        border: 1px solid #666;
-        padding: 5px;
-        vertical-align: middle;
+    .non-installment-contract-page .non-installment-pagination {
+        margin-top: 8px;
     }
+
+    .non-installment-contract-page table:not(.non-installment-search-table) {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+        .non-installment-contract-page table:not(.non-installment-search-table) th {
+            background: #dce6f2;
+            border: 1px solid #c8d2df;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .non-installment-contract-page table:not(.non-installment-search-table) td {
+            border: 1px solid #d6dce2;
+            padding: 5px;
+            vertical-align: middle;
+            background: #fff;
+        }
 
 /* =========================================================
    Add Installment Contract Page
    ========================================================= */
 
 .add-installment-contract-page {
-    font-family: Tahoma, sans-serif;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
 }
 
     .add-installment-contract-page .add-installment-contract-title {
-        font-size: 16px;
-        font-weight: bold;
-        padding: 8px;
-        border-bottom: 1px solid #999;
-        background: #f4f4ee;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
 
     .add-installment-contract-page fieldset {
-        border: 1px solid #b5b5a5;
-        margin-top: 5px;
+        border: 1px solid var(--fieldset-border);
+        margin-top: 10px;
         background: #edf4ef;
+        border-radius: 10px;
+        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
     }
 
     .add-installment-contract-page legend {
-        font-size: 14px;
+        font-size: 15px;
+        font-weight: 600;
         padding: 0 5px;
     }
 
@@ -2051,74 +2377,492 @@ button:disabled,
    Contract Links Page
    ========================================================= */
 
-.contract-links-page .form-row {
-    margin-bottom: 6px;
+.contract-links-page {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
-    .contract-links-page .form-row label {
-        display: inline-block;
-        width: 150px;
+    .contract-links-page .page-title,
+    .contract-links-page .title {
+        font-size: 20px;
+        font-weight: 700;
+        padding: 12px 16px;
+        background: #fff;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
     }
 
-.contract-links-page input,
-.contract-links-page select {
-    width: 180px;
-}
+    .contract-links-page .section {
+        margin-top: 10px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
 
-.contract-links-page .label-hint {
-    color: #06c;
-}
+    .contract-links-page fieldset {
+        background: #edf4ef;
+        border: 1px solid var(--fieldset-border);
+        border-radius: 10px;
+    }
 
-.contract-links-page .contract-links-search-table,
-.contract-links-page .contract-links-search-table td {
-    border: none;
-}
+    .contract-links-page .form-row {
+        margin-bottom: 6px;
+    }
 
-.contract-links-page .contract-links-search-table {
-    font-size: 12px;
-}
+        .contract-links-page .form-row label {
+            display: inline-block;
+            width: 150px;
+        }
 
+    .contract-links-page input,
+    .contract-links-page select {
+        width: 180px;
+    }
+
+    .contract-links-page .label-hint {
+        color: #06c;
+    }
+
+    .contract-links-page .contract-links-search-table,
     .contract-links-page .contract-links-search-table td {
-        padding: 3px;
+        border: none;
+        background: transparent;
     }
 
-.contract-links-page .contract-links-empty-row {
-    text-align: center;
-}
+    .contract-links-page .contract-links-search-table {
+        font-size: 12px;
+    }
 
-.contract-links-page .contract-links-pagination {
-    margin-top: 8px;
-}
+        .contract-links-page .contract-links-search-table td {
+            padding: 3px;
+        }
 
-.contract-links-page .contract-links-popup {
-    display: flex;
-}
-
-.contract-links-page .contract-links-delete-modal {
-    display: none;
-}
-
-.contract-links-page table:not(.contract-links-search-table) {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-    .contract-links-page table:not(.contract-links-search-table) th {
-        background: #c9d5e8;
-        border: 1px solid #666;
-        padding: 5px;
+    .contract-links-page .contract-links-empty-row {
         text-align: center;
     }
 
-    .contract-links-page table:not(.contract-links-search-table) td {
-        border: 1px solid #666;
-        padding: 5px;
+    .contract-links-page .contract-links-pagination {
+        margin-top: 8px;
+    }
+
+    .contract-links-page .contract-links-popup {
+        display: flex;
+    }
+
+    .contract-links-page .contract-links-delete-modal {
+        display: none;
+    }
+
+    .contract-links-page table:not(.contract-links-search-table) {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+        .contract-links-page table:not(.contract-links-search-table) th {
+            background: #dce6f2;
+            border: 1px solid #c8d2df;
+            padding: 5px;
+            text-align: center;
+        }
+
+        .contract-links-page table:not(.contract-links-search-table) td {
+            border: 1px solid #d6dce2;
+            padding: 5px;
+            vertical-align: middle;
+            background: #fff;
+        }
+
+/* =========================================================
+   Error List pages - container and Back link spacing
+   (the table design is in "Error List Tables" below)
+   ========================================================= */
+
+.installment-contract-error-list-page .error-table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+.installment-contract-error-list-page .error-back-link {
+    margin-top: 12px;
+}
+
+/* =========================================================
+   Borrower Without Subject Code
+   ========================================================= */
+
+.borrower-page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #17202a;
+    background: #fff;
+    padding: 12px 16px;
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+}
+
+.borrower-section {
+    margin-top: 10px;
+    padding: 0;
+    width: 350px;
+    max-width: 100%;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+    .borrower-section fieldset {
+        border: 1px solid var(--fieldset-border);
+        padding: 10px;
+        background: #edf4ef;
+        border-radius: 10px;
+    }
+
+    .borrower-section legend {
+        font-size: 15px;
+        font-weight: 600;
+        padding: 0 5px;
+    }
+
+    .borrower-section label {
+        display: block;
+        font-weight: 600;
+        margin-top: 8px;
+        margin-bottom: 3px;
+    }
+
+    .borrower-section select,
+    .borrower-section input {
+        width: 100%;
+        height: 26px;
+    }
+
+.borrower-btn {
+    margin-top: 10px;
+    padding: 4px 14px;
+}
+
+.borrower-validation-message {
+    color: red;
+    font-weight: bold;
+}
+
+/* =========================================================
+   Contracts Need to Be Reported
+   ========================================================= */
+
+.contracts-need-reported-page .contracts-need-reported-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #17202a;
+    background: #fff;
+    padding: 12px 16px;
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+}
+
+.contracts-need-reported-page .contracts-need-reported-section {
+    margin-top: 10px;
+    padding: 0;
+    width: 350px;
+    max-width: 100%;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.contracts-need-reported-page fieldset {
+    border: 1px solid var(--fieldset-border);
+    padding: 10px;
+    background: #edf4ef;
+    border-radius: 10px;
+}
+
+.contracts-need-reported-page legend {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 5px;
+}
+
+.contracts-need-reported-page label {
+    display: block;
+    font-weight: 600;
+    margin-top: 8px;
+    margin-bottom: 3px;
+}
+
+.contracts-need-reported-page select,
+.contracts-need-reported-page input {
+    width: 100%;
+    height: 26px;
+}
+
+.contracts-need-reported-page .contracts-need-reported-btn {
+    margin-top: 10px;
+    padding: 4px 14px;
+}
+
+/* =========================================================
+   Contracts Ready to Report
+   ========================================================= */
+
+.contracts-ready-reported-page .contracts-ready-reported-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #17202a;
+    background: #fff;
+    padding: 12px 16px;
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(31, 45, 61, .05);
+}
+
+.contracts-ready-reported-page .contracts-ready-reported-section {
+    margin-top: 10px;
+    padding: 0;
+    width: 350px;
+    max-width: 100%;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.contracts-ready-reported-page fieldset {
+    border: 1px solid var(--fieldset-border);
+    padding: 10px;
+    background: #edf4ef;
+    border-radius: 10px;
+}
+
+.contracts-ready-reported-page legend {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 5px;
+}
+
+.contracts-ready-reported-page label {
+    display: block;
+    font-weight: 600;
+    margin-top: 8px;
+    margin-bottom: 3px;
+}
+
+.contracts-ready-reported-page select,
+.contracts-ready-reported-page input {
+    width: 100%;
+    height: 26px;
+}
+
+.contracts-ready-reported-page .contracts-ready-reported-btn {
+    margin-top: 10px;
+    padding: 4px 14px;
+}
+
+/* =========================================================
+   Cards: ONE design for every page
+   Matches the Add Personal Information card
+   (fieldset is the card, legend sits on the border)
+   ========================================================= */
+
+.content fieldset {
+    min-width: 0;
+    margin-top: 10px;
+    margin-bottom: 14px;
+    padding: 10px;
+    border: 1px solid var(--fieldset-border);
+    border-radius: 10px;
+    background: #edf4ef;
+    box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+}
+
+.content legend {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #263746;
+    padding: 0 5px;
+}
+
+:is( .personal-information-page, .institution-information-page, .owner-links-page, .installment-contract-page, .non-installment-contract-page, .contract-links-page ) .section {
+    padding: 0 0 8px;
+}
+
+/* =========================================================
+   Record Tables (all list pages share this design)
+   ========================================================= */
+
+:is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #b9c8dc;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    font-size: 12.5px;
+    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
+}
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th {
+        padding: 10px 8px;
+        background: linear-gradient(#2f6199, #234a73);
+        border: 0;
+        border-right: 1px solid rgba(255, 255, 255, .18);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: .2px;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:last-child {
+            border-right: 0;
+        }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td {
+        padding: 8px 10px;
+        border: 0;
+        border-bottom: 1px solid #e3e9f0;
+        border-right: 1px solid #e9eef4;
+        background: #fff;
+        color: #263445;
         vertical-align: middle;
     }
 
+        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td:last-child {
+            border-right: 0;
+        }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:last-child td {
+        border-bottom: 0;
+    }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:nth-child(even) td {
+        background: #f6f9fc;
+    }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:hover td {
+        background: #e8f1fb;
+    }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td:has(> input[type="checkbox"]) {
+        width: 40px;
+        min-width: 40px;
+        padding: 4px;
+        text-align: center;
+    }
+
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:empty,
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:has(> input[type="checkbox"]) {
+        width: 40px;
+        min-width: 40px;
+    }
+
+    /* Row action links (Edit/View) styled like the other buttons */
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 26px;
+        padding: 3px 14px;
+        border: 1px solid #0d4f9e;
+        border-radius: 4px;
+        background: #1565c0;
+        color: #fff !important;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease;
+    }
+
+        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a:hover {
+            background: #0d47a1;
+            border-color: #0a3a82;
+            color: #fff !important;
+        }
+
 /* =========================================================
-   CIBnext - Responsive Styles
+   Error List Tables
+   Same design as the record tables (rounded outer border,
+   separate borders, soft shadow, row hover) but it KEEPS the
+   error list colours and cell sizing: light blue header,
+   white rows, original header/cell padding and font size,
+   and the subject code stays a plain link.
+   Matches the table on error list pages (a table with header
+   cells that is NOT inside a post form) and any .error-table.
+   ========================================================= */
+
+:is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #c8d2df;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
+}
+
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) th {
+        background: #dce6f2;
+        border: 0;
+        border-right: 1px solid #c8d2df;
+        border-bottom: 1px solid #c8d2df;
+        color: #263746;
+        font-weight: 600;
+        letter-spacing: .2px;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+        :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) th:last-child {
+            border-right: 0;
+        }
+
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) td {
+        padding: 6px;
+        border: 0;
+        border-bottom: 1px solid #d6dce2;
+        border-right: 1px solid #d6dce2;
+        background: #fff;
+        color: #263445;
+        vertical-align: middle;
+    }
+
+        :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) td:last-child {
+            border-right: 0;
+        }
+
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:last-child td {
+        border-bottom: 0;
+    }
+
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:hover td {
+        background: #e8f1fb;
+    }
+
+/* installment error list keeps its own 12px / 6px sizing */
+.error-table {
+    font-size: 12px;
+}
+
+    .error-table th {
+        padding: 6px;
+    }
+
+/* =========================================================
+   Responsive Styles
    ========================================================= */
 
 @media (max-width: 900px) {
@@ -2130,35 +2874,22 @@ button:disabled,
         margin: auto;
     }
 
-    .add-non-installment-contract-page {
-        padding: 6px;
+    .add-non-installment-contract-page .non-installment-contract-table td {
+        padding: 4px;
     }
 
-        .add-non-installment-contract-page fieldset {
-            padding: 6px;
+        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(1),
+        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(3) {
+            width: 24%;
         }
 
-        .add-non-installment-contract-page .non-installment-contract-table td {
-            padding: 4px;
+        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(2),
+        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(4) {
+            width: 26%;
         }
-
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(1),
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(3) {
-                width: 24%;
-            }
-
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(2),
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(4) {
-                width: 26%;
-            }
 }
 
 @media (max-width: 800px) {
-    .address-box {
-        width: 100%;
-        margin-bottom: 8px;
-    }
-
     .message-overlay {
         padding: 12px;
     }
@@ -2177,7 +2908,10 @@ button:disabled,
     }
 
     .personal-information-page .section,
-    .institution-information-page .section {
+    .institution-information-page .section,
+    .installment-contract-page .section,
+    .non-installment-contract-page .section,
+    .contract-links-page .section {
         overflow-x: auto;
     }
 
@@ -2189,22 +2923,12 @@ button:disabled,
         min-width: 750px;
     }
 
-    .add-personal-information-page .address-box {
-        width: 100%;
-        margin-bottom: 8px;
-    }
-
     .add-personal-information-page table {
         min-width: 600px;
     }
 }
 
 @media (max-width: 700px) {
-    .add-institution-information-page .address-box {
-        width: 100%;
-        margin-bottom: 8px;
-    }
-
     .add-institution-information-page fieldset {
         overflow-x: auto;
     }
@@ -2215,10 +2939,6 @@ button:disabled,
 }
 
 @media (max-width: 600px) {
-    .add-non-installment-contract-page fieldset {
-        padding: 5px;
-    }
-
     .add-non-installment-contract-page .non-installment-contract-table,
     .add-non-installment-contract-page .non-installment-contract-table tbody,
     .add-non-installment-contract-page .non-installment-contract-table tr,
@@ -2274,196 +2994,303 @@ button:disabled,
         gap: 12px;
         padding: 10px 14px;
     }
-
-    .btn-small,
-    .btn-save,
-    .btn-exit,
-    .form-button {
-        padding: 6px 10px;
-        font-size: 12px;
-    }
 }
 
+/* =========================================================
+   Add Pages - Responsive Fix
+   (kept after the rules above so it overrides their min-width values)
+   ========================================================= */
 
-/* Installment Contract Error List */
-
-.installment-contract-error-list-page .error-table-container {
+.add-personal-information-page,
+.add-institution-information-page,
+.add-installment-contract-page,
+.add-non-installment-contract-page {
     width: 100%;
-    overflow-x: auto;
-    margin-top: 15px;
+    max-width: 100%;
+    min-width: 0;
 }
 
-.installment-contract-error-list-page .error-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-    font-size: 12px;
+    .add-personal-information-page form,
+    .add-institution-information-page form,
+    .add-installment-contract-page form {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .add-personal-information-page fieldset,
+    .add-institution-information-page fieldset,
+    .add-installment-contract-page fieldset {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .add-personal-information-page input,
+    .add-personal-information-page select,
+    .add-institution-information-page input,
+    .add-institution-information-page select,
+    .add-installment-contract-page input,
+    .add-installment-contract-page select,
+    .add-personal-information-page .auto-code,
+    .add-institution-information-page .auto-code,
+    .add-installment-contract-page .readonly-box {
+        max-width: 100%;
+    }
+
+    .add-installment-contract-page .subject-code-input {
+        max-width: calc(100% - 70px);
+    }
+
+/* Address cards: 3 columns > 2 columns > 1 column */
+@media screen and (max-width: 1100px) {
+    .add-personal-information-page {
+        --address-cols: 2;
+    }
 }
 
-    .installment-contract-error-list-page .error-table th {
-        background: #c9d5e8;
-        border: 1px solid #666;
-        padding: 6px;
-        text-align: center;
-        white-space: nowrap;
+@media screen and (max-width: 900px) {
+    .add-personal-information-page,
+    .add-institution-information-page {
+        --address-cols: 1;
     }
 
-    .installment-contract-error-list-page .error-table td {
-        border: 1px solid #666;
-        padding: 6px;
-        vertical-align: middle;
-    }
+        .add-personal-information-page table,
+        .add-personal-information-page tbody,
+        .add-personal-information-page tr,
+        .add-personal-information-page td,
+        .add-institution-information-page table,
+        .add-institution-information-page tbody,
+        .add-institution-information-page tr,
+        .add-institution-information-page td,
+        .add-installment-contract-page table,
+        .add-installment-contract-page tbody,
+        .add-installment-contract-page tr,
+        .add-installment-contract-page td {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
 
-.installment-contract-error-list-page .error-back-link {
-    display: inline-block;
-    margin-top: 12px;
+        .add-personal-information-page td,
+        .add-institution-information-page td,
+        .add-installment-contract-page td {
+            padding: 3px 0;
+        }
+
+            .add-personal-information-page td:empty,
+            .add-institution-information-page td:empty,
+            .add-installment-contract-page td:empty {
+                display: none;
+            }
+
+        .add-personal-information-page input:not([type="checkbox"]):not([type="radio"]),
+        .add-personal-information-page select,
+        .add-institution-information-page input:not([type="checkbox"]):not([type="radio"]),
+        .add-institution-information-page select,
+        .add-installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
+        .add-installment-contract-page select,
+        .add-personal-information-page .auto-code,
+        .add-institution-information-page .auto-code,
+        .add-installment-contract-page .readonly-box {
+            width: 100%;
+        }
+
+    .add-installment-contract-page .subject-code-input {
+        width: calc(100% - 70px);
+    }
 }
 
-
-/* Borrower Without Subject Code */
-
-.borrower-page-title {
-    font-size: 22px;
-    font-weight: bold;
-    background: #fffbe6;
-    padding: 8px;
-    border-bottom: 1px solid #999;
-}
-
-.borrower-section {
-    border: 1px solid #b8b8a8;
-    background: #edf4ef;
-    padding: 15px;
-    margin-top: 10px;
-    width: 350px;
-}
-
-    .borrower-section fieldset {
-        border: 1px solid #b8b8a8;
-        padding: 10px;
-    }
-
-    .borrower-section legend {
-        font-size: 16px;
-        padding: 0 5px;
-    }
-
-    .borrower-section label {
-        display: block;
-        font-weight: bold;
-        margin-top: 8px;
-        margin-bottom: 3px;
-    }
-
-    .borrower-section select,
-    .borrower-section input {
+@media screen and (max-width: 480px) {
+    .add-personal-information-page .btn,
+    .add-institution-information-page .form-button,
+    .add-installment-contract-page .btn,
+    .add-non-installment-contract-page .btn {
         width: 100%;
-        height: 26px;
     }
 
-.borrower-btn {
+    .add-installment-contract-page .find-btn {
+        width: auto;
+    }
+}
+
+/* =========================================================
+   Checkboxes and Radios (same size and look on every page)
+   ========================================================= */
+
+.content input[type="checkbox"],
+.content input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    max-width: none;
+    padding: 0;
+    margin: 0 4px 0 0;
+    vertical-align: middle;
+    accent-color: #1565c0;
+    cursor: pointer;
+}
+
+/* =========================================================
+   Find / Search Icon (same icon on every page)
+   ========================================================= */
+
+.content .find-btn,
+.content .search-btn:not(img),
+.content .subject-code-container button {
+    display: inline-block;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    margin: 0 0 0 4px;
+    padding: 0;
+    border: 1px solid #b8c8dc;
+    border-radius: 4px;
+    background: #e8eef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+    font-size: 0;
+    line-height: 0;
+    color: transparent !important;
+    overflow: hidden;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+    .content .find-btn:hover,
+    .content .search-btn:not(img):hover,
+    .content .subject-code-container button:hover {
+        background-color: #d4e1f1;
+        border-color: #91abc9;
+    }
+
+    .content .find-btn *,
+    .content .search-btn:not(img) *,
+    .content .subject-code-container button * {
+        display: none;
+    }
+
+.content img.search-btn {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    border: 1px solid #b8c8dc;
+    border-radius: 4px;
+    background: #e8eef7;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+    .content img.search-btn:hover {
+        background: #d4e1f1;
+        border-color: #91abc9;
+    }
+
+/* =========================================================
+   Date Fields and Calendar Icon
+   ========================================================= */
+
+input[type="date"] {
+    color-scheme: light;
+    font-variant-numeric: tabular-nums;
+}
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        width: 18px;
+        height: 18px;
+        padding: 2px;
+        border-radius: 4px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+        opacity: 1;
+        cursor: pointer;
+    }
+
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            background-color: #e8eef7;
+        }
+
+</document_content >
+/* =========================================================
+   Clear buttons: red on every page
+   Detected by class / id / name / value / reset type
+   (or add class="btn-clear" to a Clear button)
+   ========================================================= */
+.content :is(a, button, input):is([class*="clear" i], [id*="clear" i], [name*="clear" i], [value="Clear" i], [type="reset"]),
+.content a[href*="clear" i]:not(td a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 6px 15px;
+    border: 1px solid #a51f1f;
+    border-radius: 4px;
+    background: #c62828;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+    .content :is(a, button, input):is([class*="clear" i], [id*="clear" i], [name*="clear" i], [value="Clear" i], [type="reset"]):hover,
+    .content a[href*="clear" i]:not(td a):hover {
+        background: #a51f1f;
+        border-color: #851818;
+        color: #fff !important;
+    }
+
+/* =========================================================
+   Reporting pages: Download button (teal, with icon)
+   Contracts Ready To Report, Contracts Need To Be Reported,
+   Borrower Without Subject
+   ========================================================= */
+
+.content .contracts-need-reported-btn,
+.content .contracts-ready-reported-btn,
+.content .borrower-btn,
+.content .contracts-need-reported-page :is(button, input[type="submit"], input[type="button"]),
+.content .contracts-ready-reported-page :is(button, input[type="submit"], input[type="button"]),
+.content .borrower-section :is(button, input[type="submit"], input[type="button"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    min-width: 130px;
+    min-height: 32px;
     margin-top: 10px;
-    padding: 4px 14px;
+    padding: 6px 16px 6px 36px;
+    border: 1px solid #00665a;
+    border-radius: 4px;
+    background-color: #00796b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 21h16'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 12px center;
+    background-size: 15px 15px;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
 }
 
-.borrower-validation-message {
-    color: red;
-    font-weight: bold;
-}
-
-
-/* Contracts Need to Be Reported */
-
-.contracts-need-reported-page .contracts-need-reported-title {
-    font-size: 22px;
-    font-weight: bold;
-    background: #fffbe6;
-    padding: 8px;
-    border-bottom: 1px solid #999;
-}
-
-.contracts-need-reported-page .contracts-need-reported-section {
-    border: 1px solid #b8b8a8;
-    background: #edf4ef;
-    padding: 15px;
-    margin-top: 10px;
-    width: 350px;
-    max-width: 100%;
-}
-
-.contracts-need-reported-page fieldset {
-    border: 1px solid #b8b8a8;
-    padding: 10px;
-}
-
-.contracts-need-reported-page legend {
-    font-size: 16px;
-    padding: 0 5px;
-}
-
-.contracts-need-reported-page label {
-    display: block;
-    font-weight: bold;
-    margin-top: 8px;
-    margin-bottom: 3px;
-}
-
-.contracts-need-reported-page select,
-.contracts-need-reported-page input {
-    width: 100%;
-    height: 26px;
-}
-
-.contracts-need-reported-page .contracts-need-reported-btn {
-    margin-top: 10px;
-    padding: 4px 14px;
-}
-
-
-
-/* Contracts Ready to Report */
-
-.contracts-ready-reported-page .contracts-ready-reported-title {
-    font-size: 22px;
-    font-weight: bold;
-    background: #fffbe6;
-    padding: 8px;
-    border-bottom: 1px solid #999;
-}
-
-.contracts-ready-reported-page .contracts-ready-reported-section {
-    border: 1px solid #b8b8a8;
-    background: #edf4ef;
-    padding: 15px;
-    margin-top: 10px;
-    width: 350px;
-    max-width: 100%;
-}
-
-.contracts-ready-reported-page fieldset {
-    border: 1px solid #b8b8a8;
-    padding: 10px;
-}
-
-.contracts-ready-reported-page legend {
-    font-size: 16px;
-    padding: 0 5px;
-}
-
-.contracts-ready-reported-page label {
-    display: block;
-    font-weight: bold;
-    margin-top: 8px;
-    margin-bottom: 3px;
-}
-
-.contracts-ready-reported-page select,
-.contracts-ready-reported-page input {
-    width: 100%;
-    height: 26px;
-}
-
-.contracts-ready-reported-page .contracts-ready-reported-btn {
-    margin-top: 10px;
-    padding: 4px 14px;
-}
+    .content .contracts-need-reported-btn:hover,
+    .content .contracts-ready-reported-btn:hover,
+    .content .borrower-btn:hover,
+    .content .contracts-need-reported-page :is(button, input[type="submit"], input[type="button"]):hover,
+    .content .contracts-ready-reported-page :is(button, input[type="submit"], input[type="button"]):hover,
+    .content .borrower-section :is(button, input[type="submit"], input[type="button"]):hover {
+        background-color: #00574b;
+        border-color: #004a40;
+        color: #fff !important;
+    }
