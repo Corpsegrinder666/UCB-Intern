@@ -3,8 +3,8 @@
    ========================================================= */
 
 :root {
-    --fieldset-border: #8fa898;
-    --box-border: #b3c3b9;
+    --fieldset-border: #d3d9e1;
+    --box-border: #dde2e9;
     --input-border: #b4bfcc;
     --table-border: #c3cfdd;
 }
@@ -65,7 +65,7 @@ body {
     font-weight: 700;
     color: #17202a;
     padding: 12px 16px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     background: #fff;
     border: 1px solid #e8ebef;
     border-radius: 12px;
@@ -79,7 +79,7 @@ fieldset {
     margin-top: 10px;
     margin-bottom: 14px;
     padding: 10px;
-    background: #edf4ef;
+    background: #ffffff;
     border-radius: 10px;
 }
 
@@ -122,8 +122,8 @@ td {
     padding: 10px 12px 12px;
     border: 1px solid var(--box-border);
     border-radius: 8px;
-    background: #f9fbf9;
-    box-shadow: 0 1px 4px rgba(35, 65, 45, .06);
+    background: #f7f8fa;
+    box-shadow: 0 1px 4px rgba(31, 45, 61, .06);
 }
 
     .address-box h4 {
@@ -446,7 +446,7 @@ button:disabled,
 
 .error-list-link,
 .goto-error-list,
-.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)),
+.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="pagination"] a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)),
 .back-btn,
 .btn-back,
 .error-back-link,
@@ -481,7 +481,7 @@ button:disabled,
 /* Go to Error List: orange */
 .error-list-link,
 .goto-error-list,
-.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)) {
+.content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="pagination"] a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)) {
     background: #e65100;
     border-color: #bf4400;
     color: #fff !important;
@@ -489,7 +489,7 @@ button:disabled,
 
     .error-list-link:hover,
     .goto-error-list:hover,
-    .content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)):hover {
+    .content a[href*="Error" i]:not(:is(.error-back-link, .back-btn, .btn-back, .btn-clear, td a, .pagination a, [class*="pagination"] a, [class*="error-list-page"] a, :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a)):hover {
         background: #bf360c;
         border-color: #a32f0a;
         color: #fff !important;
@@ -550,8 +550,8 @@ button:disabled,
    Links inside tables and pagination are not touched.
    --------------------------------------------------------- */
 
-:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a),
-[class*="error-list-page"] a:not(td a):not(.pagination a),
+:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):not([class*="pagination"] a),
+[class*="error-list-page"] a:not(td a):not(.pagination a):not([class*="pagination"] a),
 .btn-clear {
     display: inline-flex;
     align-items: center;
@@ -575,24 +575,24 @@ button:disabled,
     transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):hover,
-    [class*="error-list-page"] a:not(td a):not(.pagination a):hover {
+    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):not([class*="pagination"] a):hover,
+    [class*="error-list-page"] a:not(td a):not(.pagination a):not([class*="pagination"] a):hover {
         background: #37474f;
         border-color: #263238;
         color: #fff !important;
     }
 
 /* Clear = the link that points back to the error list itself */
-:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a),
-[class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a),
+:is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a),
+[class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a),
 .btn-clear {
     background: #c62828;
     border-color: #a51f1f;
     color: #fff !important;
 }
 
-    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a):hover,
-    [class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a):hover,
+    :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a):hover,
+    [class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a):hover,
     .btn-clear:hover {
         background: #a51f1f;
         border-color: #851818;
@@ -600,8 +600,32 @@ button:disabled,
     }
 
 /* =========================================================
-   Message Popup
+   Message Popup (modern)
+   Red UCB header with the title inside it, message text coloured
+   by importance (error / warning / success / info)
    ========================================================= */
+
+@keyframes msgFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes msgPop {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
 
 .message-overlay {
     position: fixed;
@@ -611,7 +635,10 @@ button:disabled,
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, .55);
+    background: rgba(15, 23, 42, .45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: msgFade .15s ease-out;
 }
 
     .message-overlay.hidden {
@@ -620,127 +647,156 @@ button:disabled,
 
 .message-dialog {
     width: 100%;
-    max-width: 500px;
+    max-width: 480px;
     background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28), 0 2px 8px rgba(15, 23, 42, .08);
     overflow: hidden;
     font-family: 'Segoe UI', Tahoma, sans-serif;
+    animation: msgPop .18s ease-out;
 }
 
-.message-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    background: #b71c1c;
-    border-bottom: 1px solid #8e0000;
-    color: #fff;
-}
-
-    .message-header h3 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: inherit;
-    }
-
-.message-close {
-    flex-shrink: 0;
-    border: none;
-    background: transparent;
-    color: #fff;
-    font-size: 26px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.message-body {
-    padding: 20px;
-    background: #fff;
-    color: #c62828;
-    font-size: 14px;
-    line-height: 1.8;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.message-footer {
-    padding: 12px 20px;
-    text-align: right;
-    border-top: 1px solid #eee;
-    background: #fafafa;
-}
-
-.message-ok,
-.message-button {
-    padding: 8px 24px;
-    border: none;
-    border-radius: 4px;
-    background: #b71c1c;
-    color: #fff;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-    .message-ok:hover,
-    .message-button:hover {
-        background: #8e0000;
-    }
-
+.message-header,
 .message-overlay .message-dialog .message-header,
 .message-overlay .message-dialog .message-header.error,
 .message-overlay .message-dialog .message-header.warning,
 .message-overlay .message-dialog .message-header.success,
 .message-overlay .message-dialog .message-header.info {
-    background-color: #b71c1c !important;
-    border-bottom: 1px solid #8e0000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 14px 24px;
+    background: linear-gradient(90deg, #E31B23, #b5141b);
+    border-bottom: 0;
+    color: #fff;
 }
 
+    .message-header h3,
+    .message-header.error h3,
+    .message-header.warning h3,
+    .message-header.success h3,
+    .message-header.info h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+.message-close {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+    .message-close:hover {
+        background: rgba(255, 255, 255, .2);
+    }
+
+.message-body,
+.message-body.error,
+.message-body.warning,
+.message-body.info {
+    padding: 22px 26px 14px;
+    background: #fff;
+    color: #c62828;
+    font-size: 14.5px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.message-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 24px 20px;
+    background: #fff;
+    border-top: 0;
+    text-align: right;
+}
+
+.message-ok,
+.message-button,
+.message-overlay .message-dialog .message-ok,
 .message-overlay .message-dialog .message-button,
 .message-overlay .message-dialog .message-button.error,
 .message-overlay .message-dialog .message-button.warning,
 .message-overlay .message-dialog .message-button.success,
-.message-overlay .message-dialog .message-button.info,
-.message-overlay .message-dialog .message-ok {
-    background-color: #b71c1c !important;
-    color: #fff !important;
+.message-overlay .message-dialog .message-button.info {
+    min-width: 92px;
+    padding: 9px 26px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #E31B23;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
+    transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease;
 }
 
-.message-header.error h3 {
-    color: #ff8a80;
+    .message-ok:hover,
+    .message-button:hover,
+    .message-overlay .message-dialog .message-ok:hover,
+    .message-overlay .message-dialog .message-button:hover {
+        background: #b5141b;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, .2);
+    }
+
+    .message-ok:active,
+    .message-button:active {
+        transform: translateY(1px);
+    }
+
+    .message-ok:focus-visible,
+    .message-button:focus-visible,
+    .message-close:focus-visible {
+        outline: 3px solid rgba(227, 27, 35, .25);
+        outline-offset: 2px;
+    }
+
+/* Success (saved / deleted successfully): the only different popup */
+.message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header,
+.message-overlay .message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header.success {
+    background: linear-gradient(90deg, #43a047, #2e7d32);
 }
 
-.message-header.warning h3 {
-    color: #ffd54f;
-}
-
-.message-header.success h3 {
-    color: #a5d6a7;
-}
-
-.message-header.info h3 {
-    color: #90caf9;
-}
-
-.message-body.error {
-    color: #c62828;
-}
-
-.message-body.warning {
-    color: #8a6d3b;
-}
-
-.message-body.success {
+.message-dialog .message-body.success {
     color: #2e7d32;
 }
 
-.message-body.info {
-    color: #1565c0;
+.message-overlay .message-dialog .message-button.success,
+.message-dialog:has(.message-body.success) .message-ok,
+.message-dialog:has(.message-body.success) .message-button {
+    background: #2e7d32;
 }
+
+    .message-overlay .message-dialog .message-button.success:hover,
+    .message-dialog:has(.message-body.success) .message-ok:hover,
+    .message-dialog:has(.message-body.success) .message-button:hover {
+        background: #1b5e20;
+    }
+
+    .message-dialog:has(.message-body.success) .message-ok:focus-visible,
+    .message-dialog:has(.message-body.success) .message-button:focus-visible {
+        outline-color: rgba(46, 125, 50, .3);
+    }
 
 /* =========================================================
    Delete Confirmation Dialog
@@ -750,39 +806,46 @@ button:disabled,
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
 }
 
 .confirm-delete,
 .confirm-cancel {
-    padding: 8px 18px;
-    border: none;
-    border-radius: 4px;
-    color: #fff;
+    min-width: 92px;
+    padding: 9px 22px;
+    border: 1px solid transparent;
+    border-radius: 8px;
     font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color .15s ease, box-shadow .15s ease;
 }
 
 .confirm-delete {
-    background: #c62828;
+    background: #E31B23;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
 }
 
     .confirm-delete:hover {
-        background: #a51f1f;
+        background: #b5141b;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, .2);
     }
 
 .confirm-cancel {
-    background: #777;
+    background: #f1f3f5;
+    border-color: #d6dbe2;
+    color: #374151;
 }
 
     .confirm-cancel:hover {
-        background: #555;
+        background: #e5e8ec;
     }
 
 /* =========================================================
-   Pagination (same look on every page, including error lists)
+   Pagination (UCB red)
+   inactive = lighter red, active = full UCB red
    ========================================================= */
 
 .pagination {
@@ -793,34 +856,43 @@ button:disabled,
     margin-top: 8px;
 }
 
-    .pagination a,
     .pagination span {
         display: inline-block;
         padding: 4px 9px;
         margin-right: 2px;
         border-radius: 5px;
-        text-decoration: none;
     }
 
-    .pagination a {
-        color: #234a73;
-        background: #e8eef7;
-        border: 1px solid #c5d2e2;
+:is(.pagination, [class*="pagination"]) a {
+    display: inline-block;
+    padding: 4px 9px;
+    margin-right: 2px;
+    border: 1px solid #ee7279;
+    border-radius: 5px;
+    background: #f0666d;
+    color: #fff !important;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+    :is(.pagination, [class*="pagination"]) a:hover {
+        background: #E31B23;
+        border-color: #c40f1e;
     }
 
-        .pagination a:hover {
-            background: #d4e1f1;
-        }
-
-    .pagination span.current {
-        font-weight: bold;
-        color: #fff;
-        background: #234a73;
-        border: 1px solid #234a73;
-    }
+:is(.pagination, [class*="pagination"]) :is(span.current, span.active, a.current, a.active, .active > a, .active > span) {
+    display: inline-block;
+    padding: 4px 9px;
+    border: 1px solid #c40f1e;
+    border-radius: 5px;
+    background: #E31B23;
+    color: #fff !important;
+    font-weight: bold;
+}
 
 /* =========================================================
-   Legacy Validation Popup
+   Legacy Validation Popup (modern)
    ========================================================= */
 
 .validation-modal {
@@ -829,72 +901,87 @@ button:disabled,
     z-index: 1055;
     inset: 0;
     padding: 20px;
-    background-color: rgba(0, 0, 0, .5);
+    background-color: rgba(15, 23, 42, .45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
     align-items: center;
     justify-content: center;
 }
 
     .validation-modal.show {
         display: flex;
+        animation: msgFade .15s ease-out;
     }
 
 .validation-modal-content {
     width: 100%;
-    max-width: 500px;
+    max-width: 480px;
     background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28), 0 2px 8px rgba(15, 23, 42, .08);
     overflow: hidden;
+    animation: msgPop .18s ease-out;
 }
 
 .validation-modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 18px;
-    background: #f2dede;
-    border-bottom: 1px solid #e5c6c6;
+    padding: 14px 16px 14px 24px;
+    background: linear-gradient(90deg, #E31B23, #b5141b);
+    border-bottom: 0;
 }
 
     .validation-modal-header h5 {
         margin: 0;
-        color: #a94442;
+        color: #fff;
         font-size: 18px;
-        font-weight: 600;
+        font-weight: 700;
     }
 
 .validation-modal-close {
+    width: 32px;
+    height: 32px;
     border: none;
+    border-radius: 50%;
     background: transparent;
-    font-size: 26px;
+    font-size: 22px;
     line-height: 1;
     cursor: pointer;
-    color: #555;
+    color: #fff;
 }
 
+    .validation-modal-close:hover {
+        background: rgba(255, 255, 255, .2);
+    }
+
 .validation-modal-body {
-    padding: 18px;
-    color: #a94442;
-    line-height: 1.7;
+    padding: 22px 26px 14px;
+    color: #c62828;
+    font-size: 14.5px;
+    line-height: 1.8;
 }
 
 .validation-modal-footer {
-    padding: 12px 18px;
+    padding: 4px 24px 22px;
     text-align: right;
-    border-top: 1px solid #ddd;
+    border-top: 0;
 }
 
     .validation-modal-footer button {
-        padding: 7px 18px;
+        min-width: 92px;
+        padding: 9px 26px;
         border: none;
-        border-radius: 4px;
-        background: #337ab7;
+        border-radius: 8px;
+        background: #E31B23;
         color: #fff;
+        font-weight: 600;
         cursor: pointer;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .15);
     }
 
         .validation-modal-footer button:hover {
-            background: #286090;
+            background: #b5141b;
         }
 
 /* =========================================================
@@ -1576,7 +1663,7 @@ button:disabled,
     .personal-information-page fieldset {
         border: 1px solid var(--fieldset-border);
         padding: 10px;
-        background: #edf4ef;
+        background: #ffffff;
         border-radius: 10px;
     }
 
@@ -1643,9 +1730,9 @@ button:disabled,
     .add-personal-information-page fieldset {
         border: 1px solid var(--fieldset-border);
         margin-top: 10px;
-        background: #edf4ef;
+        background: #ffffff;
         border-radius: 10px;
-        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+        box-shadow: 0 2px 9px rgba(31, 45, 61, .05);
     }
 
     .add-personal-information-page legend {
@@ -1779,7 +1866,7 @@ button:disabled,
     .institution-information-page fieldset {
         border: 1px solid var(--fieldset-border);
         padding: 10px;
-        background: #edf4ef;
+        background: #ffffff;
         border-radius: 10px;
     }
 
@@ -1836,10 +1923,10 @@ button:disabled,
     }
 
     .add-institution-information-page fieldset {
-        background: #edf4ef;
+        background: #ffffff;
         border: 1px solid var(--fieldset-border);
         border-radius: 10px;
-        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+        box-shadow: 0 2px 9px rgba(31, 45, 61, .05);
     }
 
     .add-institution-information-page legend {
@@ -1923,7 +2010,7 @@ button:disabled,
         padding: 10px;
         box-sizing: border-box;
         border-radius: 10px;
-        background: #edf4ef;
+        background: #ffffff;
     }
 
     .owner-links-page legend {
@@ -2060,7 +2147,7 @@ button:disabled,
     }
 
     .installment-contract-page fieldset {
-        background: #edf4ef;
+        background: #ffffff;
         border: 1px solid var(--fieldset-border);
         border-radius: 10px;
     }
@@ -2133,10 +2220,10 @@ button:disabled,
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
-        background: #edf4ef;
+        background: #ffffff;
         border: 1px solid var(--fieldset-border);
         border-radius: 10px;
-        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+        box-shadow: 0 2px 9px rgba(31, 45, 61, .05);
     }
 
     .add-non-installment-contract-page legend {
@@ -2257,7 +2344,7 @@ button:disabled,
     }
 
     .non-installment-contract-page fieldset {
-        background: #edf4ef;
+        background: #ffffff;
         border: 1px solid var(--fieldset-border);
         border-radius: 10px;
     }
@@ -2318,9 +2405,9 @@ button:disabled,
     .add-installment-contract-page fieldset {
         border: 1px solid var(--fieldset-border);
         margin-top: 10px;
-        background: #edf4ef;
+        background: #ffffff;
         border-radius: 10px;
-        box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+        box-shadow: 0 2px 9px rgba(31, 45, 61, .05);
     }
 
     .add-installment-contract-page legend {
@@ -2401,7 +2488,7 @@ button:disabled,
     }
 
     .contract-links-page fieldset {
-        background: #edf4ef;
+        background: #ffffff;
         border: 1px solid var(--fieldset-border);
         border-radius: 10px;
     }
@@ -2517,7 +2604,7 @@ button:disabled,
     .borrower-section fieldset {
         border: 1px solid var(--fieldset-border);
         padding: 10px;
-        background: #edf4ef;
+        background: #ffffff;
         border-radius: 10px;
     }
 
@@ -2578,7 +2665,7 @@ button:disabled,
 .contracts-need-reported-page fieldset {
     border: 1px solid var(--fieldset-border);
     padding: 10px;
-    background: #edf4ef;
+    background: #ffffff;
     border-radius: 10px;
 }
 
@@ -2634,7 +2721,7 @@ button:disabled,
 .contracts-ready-reported-page fieldset {
     border: 1px solid var(--fieldset-border);
     padding: 10px;
-    background: #edf4ef;
+    background: #ffffff;
     border-radius: 10px;
 }
 
@@ -2670,13 +2757,18 @@ button:disabled,
 
 .content fieldset {
     min-width: 0;
-    margin-top: 10px;
-    margin-bottom: 14px;
+    margin-top: 6px;
+    margin-bottom: 8px;
     padding: 10px;
     border: 1px solid var(--fieldset-border);
     border-radius: 10px;
-    background: #edf4ef;
-    box-shadow: 0 2px 9px rgba(35, 65, 45, .05);
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(31, 45, 61, .08);
+}
+
+.content .section {
+    margin-top: 6px;
+    margin-bottom: 6px;
 }
 
 .content legend {
@@ -2688,7 +2780,7 @@ button:disabled,
 }
 
 :is( .personal-information-page, .institution-information-page, .owner-links-page, .installment-contract-page, .non-installment-contract-page, .contract-links-page ) .section {
-    padding: 0 0 8px;
+    padding: 0;
 }
 
 /* =========================================================
@@ -2709,9 +2801,9 @@ button:disabled,
 
     :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th {
         padding: 10px 8px;
-        background: linear-gradient(#2f6199, #234a73);
+        background: linear-gradient(#e31b23, #b5141b);
         border: 0;
-        border-right: 1px solid rgba(255, 255, 255, .18);
+        border-right: 1px solid rgba(255, 255, 255, .22);
         color: #fff;
         font-size: 12.5px;
         font-weight: 600;
@@ -2793,20 +2885,18 @@ button:disabled,
 
 /* =========================================================
    Error List Tables
-   Same design as the record tables (rounded outer border,
-   separate borders, soft shadow, row hover) but it KEEPS the
-   error list colours and cell sizing: light blue header,
-   white rows, original header/cell padding and font size,
-   and the subject code stays a plain link.
-   Matches the table on error list pages (a table with header
-   cells that is NOT inside a post form) and any .error-table.
+   Exactly the same design and sizing as the record tables of
+   the other list pages, with a UCB red header.
+   Matches a table with header cells that is NOT inside a post
+   form (Personal / Institution / any "error-list" wrapper)
+   and any .error-table.
    ========================================================= */
 
 :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid #c8d2df;
+    border: 1px solid #b9c8dc;
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
@@ -2814,11 +2904,11 @@ button:disabled,
 }
 
     :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) th {
-        background: #dce6f2;
+        padding: 10px 8px;
+        background: linear-gradient(#e31b23, #b5141b);
         border: 0;
-        border-right: 1px solid #c8d2df;
-        border-bottom: 1px solid #c8d2df;
-        color: #263746;
+        border-right: 1px solid rgba(255, 255, 255, .22);
+        color: #fff;
         font-weight: 600;
         letter-spacing: .2px;
         text-align: center;
@@ -2831,10 +2921,10 @@ button:disabled,
         }
 
     :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) td {
-        padding: 6px;
+        padding: 8px 10px;
         border: 0;
-        border-bottom: 1px solid #d6dce2;
-        border-right: 1px solid #d6dce2;
+        border-bottom: 1px solid #e3e9f0;
+        border-right: 1px solid #e9eef4;
         background: #fff;
         color: #263445;
         vertical-align: middle;
@@ -2848,17 +2938,12 @@ button:disabled,
         border-bottom: 0;
     }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:hover td {
-        background: #e8f1fb;
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:nth-child(even) td {
+        background: #f6f9fc;
     }
 
-/* installment error list keeps its own 12px / 6px sizing */
-.error-table {
-    font-size: 12px;
-}
-
-    .error-table th {
-        padding: 6px;
+    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:hover td {
+        background: #e8f1fb;
     }
 
 /* =========================================================
@@ -3131,23 +3216,26 @@ button:disabled,
 }
 
 /* =========================================================
-   Find / Search Icon (same icon on every page)
+   Find / Search Icon (same icon, same size, on every page)
+   26px square = same height as the input fields
    ========================================================= */
 
 .content .find-btn,
 .content .search-btn:not(img),
-.content .subject-code-container button {
+.content .subject-code-container button,
+.content :is(button, input[type="button"], a):is([id*="find" i], [class*="find" i], [name*="find" i], [value="Find" i], [title="Find" i]):not([type="submit"]) {
     display: inline-block;
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-    min-height: 30px;
+    box-sizing: border-box;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
     margin: 0 0 0 4px;
     padding: 0;
     border: 1px solid #b8c8dc;
     border-radius: 4px;
-    background: #e8eef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-    font-size: 0;
+    background: #e8eef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
+    font-size: 0 !important;
     line-height: 0;
     color: transparent !important;
     overflow: hidden;
@@ -3155,24 +3243,27 @@ button:disabled,
     cursor: pointer;
 }
 
-    .content .find-btn:hover,
-    .content .search-btn:not(img):hover,
-    .content .subject-code-container button:hover {
+    .content .find-btn,
+    .content .search-btn:not(img),
+    .content .subject-code-container button,
+    .content :is(button, input[type="button"], a):is([id*="find" i], [class*="find" i], [name*="find" i], [value="Find" i], [title="Find" i]):not([type="submit"]):hover {
         background-color: #d4e1f1;
         border-color: #91abc9;
     }
 
-    .content .find-btn *,
-    .content .search-btn:not(img) *,
-    .content .subject-code-container button * {
-        display: none;
-    }
+        .content .find-btn *,
+        .content .search-btn:not(img) *,
+        .content .subject-code-container button * {
+            display: none;
+        }
 
 .content img.search-btn {
     content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
-    width: 30px;
-    height: 30px;
-    padding: 6px;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    margin: 0 0 0 4px;
+    padding: 5px;
     border: 1px solid #b8c8dc;
     border-radius: 4px;
     background: #e8eef7;
@@ -3294,3 +3385,79 @@ input[type="date"] {
         border-color: #004a40;
         color: #fff !important;
     }
+
+
+/* =========================================================
+   Bigger content and data fields (same size as the report pages)
+   ========================================================= */
+
+.content :is(.personal-information-page, .add-personal-information-page, .institution-information-page, .add-institution-information-page, .owner-links-page, .installment-contract-page, .add-installment-contract-page, .non-installment-contract-page, .add-non-installment-contract-page, .contract-links-page, .contracts-need-reported-page, .contracts-ready-reported-page, .borrower-section) {
+    font-size: 14px;
+}
+
+.content table:not(:has(th)) {
+    font-size: 14px !important;
+}
+
+.content table:has(th) :is(th, td) {
+    font-size: 13.5px !important;
+}
+
+.content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), select) {
+    min-height: 26px;
+    font-size: 14px;
+}
+
+.content .auto-code,
+.content .readonly-box {
+    min-height: 26px;
+    line-height: 24px;
+    font-size: 14px;
+}
+
+/* =========================================================
+   Add buttons: same as the Save buttons (green) on every page
+   ========================================================= */
+
+.content a[href*="Add"]:not([href*="Address" i]):not(td a):not(.pagination a):not([class*="pagination"] a),
+.btn-add,
+.content :is(button, input[type="button"], input[type="submit"]):is([id^="add" i], [name="add" i], [value="Add" i]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 6px 15px;
+    border: 1px solid #256629;
+    border-radius: 4px;
+    background: #2e7d32;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+    .content a[href*="Add"]:not([href*="Address" i]):not(td a):not(.pagination a):not([class*="pagination"] a):hover,
+    .btn-add:hover,
+    .content :is(button, input[type="button"], input[type="submit"]):is([id^="add" i], [name="add" i], [value="Add" i]):hover {
+        background: #1b5e20;
+        border-color: #174d1b;
+        color: #fff !important;
+    }
+
+
+/* =========================================================
+   All table header rows: UCB red
+   ========================================================= */
+
+.content table:has(th) th {
+    background: linear-gradient(#e31b23, #b5141b);
+    border-color: rgba(255, 255, 255, .22);
+    color: #fff;
+}
