@@ -372,25 +372,7 @@ textarea:disabled {
         color: #173a60 !important;
     }
 
-/* Add buttons (only outside the record table, so row links are handled separately) */
-
-.owner-links-page a[href*="Add"]:not(td a),
-.installment-contract-page a[href*="Add"]:not(td a),
-.non-installment-contract-page a[href*="Add"]:not(td a),
-.contract-links-page a[href*="Add"]:not(td a) {
-    background: #2e7d32;
-    border-color: #256629;
-    color: #fff !important;
-}
-
-    .owner-links-page a[href*="Add"]:not(td a):hover,
-    .installment-contract-page a[href*="Add"]:not(td a):hover,
-    .non-installment-contract-page a[href*="Add"]:not(td a):hover,
-    .contract-links-page a[href*="Add"]:not(td a):hover {
-        background: #1b5e20;
-        border-color: #174d1b;
-        color: #fff !important;
-    }
+/* (Add buttons are styled in the "Add buttons" block near the end of this file) */
 
 button[data-owner-delete-open],
 button[data-installment-delete-open],
@@ -845,7 +827,8 @@ button:disabled,
 
 /* =========================================================
    Pagination (UCB red)
-   inactive = lighter red, active = full UCB red
+   inactive = medium red (clearly visible, but lighter than the
+   active one), active = deep UCB red
    ========================================================= */
 
 .pagination {
@@ -867,28 +850,29 @@ button:disabled,
     display: inline-block;
     padding: 4px 9px;
     margin-right: 2px;
-    border: 1px solid #ee7279;
+    border: 1px solid #d93a42;
     border-radius: 5px;
-    background: #f0666d;
+    background: #e8474f;
     color: #fff !important;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
 }
 
     :is(.pagination, [class*="pagination"]) a:hover {
-        background: #E31B23;
-        border-color: #c40f1e;
+        background: #c40f1e;
+        border-color: #a30c19;
     }
 
 :is(.pagination, [class*="pagination"]) :is(span.current, span.active, a.current, a.active, .active > a, .active > span) {
     display: inline-block;
     padding: 4px 9px;
-    border: 1px solid #c40f1e;
+    border: 1px solid #8f0b16;
     border-radius: 5px;
-    background: #E31B23;
+    background: #b5141b;
     color: #fff !important;
-    font-weight: bold;
+    font-weight: 700;
 }
 
 /* =========================================================
@@ -2019,41 +2003,48 @@ button:disabled,
         padding: 0 5px;
     }
 
-    .owner-links-page > form > .section {
+    /* The Add / Information sections keep their sideways scroll on small windows.
+       The Search Option section does not: it is laid out exactly like the
+       Contract Links search section (card fills the width, labels wrap). */
+    .owner-links-page > form:not([method="get"]) > .section {
         overflow-x: auto;
         overflow-y: hidden;
     }
 
-        .owner-links-page > form > .section > fieldset {
+        .owner-links-page > form:not([method="get"]) > .section > fieldset {
             width: max-content;
             min-width: 100%;
             max-width: none;
         }
 
     .owner-links-page .owner-search-table {
-        width: 1000px;
-        min-width: 1000px;
-        max-width: none;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
         border-collapse: collapse;
         table-layout: auto;
+        font-size: 12px;
     }
 
+        .owner-links-page .owner-search-table,
         .owner-links-page .owner-search-table td {
             border: none;
-            padding: 5px 3px;
-            white-space: nowrap;
             background: transparent;
         }
 
-        .owner-links-page .owner-search-table input,
-        .owner-links-page .owner-search-table select {
-            min-width: 150px;
-            box-sizing: border-box;
-        }
+            .owner-links-page .owner-search-table td {
+                padding: 3px;
+                white-space: normal;
+                vertical-align: middle;
+            }
 
-        .owner-links-page .owner-search-table tr + tr {
-            margin-top: 5px;
-        }
+            .owner-links-page .owner-search-table input,
+            .owner-links-page .owner-search-table select {
+                width: 180px;
+                min-width: 0;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
 
     .owner-links-page .form-row {
         display: block;
@@ -2783,24 +2774,35 @@ button:disabled,
     padding: 0;
 }
 
+/* A card that holds a table scrolls sideways inside itself,
+   so a wide table can never poke out past the card's border */
+.content fieldset:has(table th) {
+    overflow-x: auto;
+}
+
 /* =========================================================
    Record Tables (all list pages share this design)
+   - The outer edge is a 1px ring (not an inner border), so the
+     red header and the body cells end on exactly the same edge.
+   - Cells stay on one line (no ragged row heights); if the table
+     is wider than the card it scrolls inside the card.
+   - Header text may wrap, so columns stay compact.
    ========================================================= */
 
-:is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) {
+:is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid #b9c8dc;
+    border: 0;
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
     font-size: 12.5px;
-    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
+    box-shadow: 0 0 0 1px #b9c8dc, 0 2px 8px rgba(31, 45, 61, .06);
 }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th {
-        padding: 10px 8px;
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th {
+        padding: 9px 6px;
         background: linear-gradient(#e31b23, #b5141b);
         border: 0;
         border-right: 1px solid rgba(255, 255, 255, .22);
@@ -2808,56 +2810,59 @@ button:disabled,
         font-size: 12.5px;
         font-weight: 600;
         letter-spacing: .2px;
+        line-height: 1.25;
         text-align: center;
         vertical-align: middle;
-        white-space: nowrap;
+        white-space: normal;
     }
 
-        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:last-child {
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:last-child {
             border-right: 0;
         }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td {
-        padding: 8px 10px;
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td {
+        padding: 7px 8px;
         border: 0;
         border-bottom: 1px solid #e3e9f0;
         border-right: 1px solid #e9eef4;
         background: #fff;
         color: #263445;
         vertical-align: middle;
+        white-space: nowrap;
     }
 
-        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td:last-child {
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:last-child {
             border-right: 0;
         }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:last-child td {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:last-child td {
         border-bottom: 0;
     }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:nth-child(even) td {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:nth-child(even) td {
         background: #f6f9fc;
     }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) tr:hover td {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:hover td {
         background: #e8f1fb;
     }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td:has(> input[type="checkbox"]) {
+    /* Checkbox column: fixed narrow width, centred */
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
         padding: 4px;
         text-align: center;
     }
 
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:empty,
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) th:has(> input[type="checkbox"]) {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:empty,
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
     }
 
     /* Row action links (Edit/View) styled like the other buttons */
-    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -2877,7 +2882,7 @@ button:disabled,
         transition: background-color .15s ease, border-color .15s ease;
     }
 
-        :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a:hover {
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a:hover {
             background: #0d47a1;
             border-color: #0a3a82;
             color: #fff !important;
@@ -2885,26 +2890,26 @@ button:disabled,
 
 /* =========================================================
    Error List Tables
-   Exactly the same design and sizing as the record tables of
-   the other list pages, with a UCB red header.
+   Exactly the same design as the record tables of the other
+   list pages (red header, shared outer edge, striped rows).
    Matches a table with header cells that is NOT inside a post
    form (Personal / Institution / any "error-list" wrapper)
-   and any .error-table.
+   and any .error-table. Long error messages may wrap.
    ========================================================= */
 
-:is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) {
+:is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid #b9c8dc;
+    border: 0;
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
-    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
+    box-shadow: 0 0 0 1px #b9c8dc, 0 2px 8px rgba(31, 45, 61, .06);
 }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) th {
-        padding: 10px 8px;
+    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th {
+        padding: 9px 6px;
         background: linear-gradient(#e31b23, #b5141b);
         border: 0;
         border-right: 1px solid rgba(255, 255, 255, .22);
@@ -2916,11 +2921,11 @@ button:disabled,
         white-space: nowrap;
     }
 
-        :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) th:last-child {
+        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th:last-child {
             border-right: 0;
         }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) td {
+    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td {
         padding: 8px 10px;
         border: 0;
         border-bottom: 1px solid #e3e9f0;
@@ -2930,19 +2935,19 @@ button:disabled,
         vertical-align: middle;
     }
 
-        :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) td:last-child {
+        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td:last-child {
             border-right: 0;
         }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:last-child td {
+    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:last-child td {
         border-bottom: 0;
     }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:nth-child(even) td {
+    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:nth-child(even) td {
         background: #f6f9fc;
     }
 
-    :is(:is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table) tr:hover td {
+    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:hover td {
         background: #e8f1fb;
     }
 
@@ -3299,7 +3304,6 @@ input[type="date"] {
             background-color: #e8eef7;
         }
 
-</document_content >
 /* =========================================================
    Clear buttons: red on every page
    Detected by class / id / name / value / reset type
@@ -3386,7 +3390,6 @@ input[type="date"] {
         color: #fff !important;
     }
 
-
 /* =========================================================
    Bigger content and data fields (same size as the report pages)
    ========================================================= */
@@ -3416,11 +3419,13 @@ input[type="date"] {
 }
 
 /* =========================================================
-   Add buttons: same as the Save buttons (green) on every page
+   Add buttons: same colour as the Search buttons on every page
+   (Save buttons stay green)
    ========================================================= */
 
 .content a[href*="Add"]:not([href*="Address" i]):not(td a):not(.pagination a):not([class*="pagination"] a),
 .btn-add,
+.add-btn,
 .content :is(button, input[type="button"], input[type="submit"]):is([id^="add" i], [name="add" i], [value="Add" i]) {
     display: inline-flex;
     align-items: center;
@@ -3428,10 +3433,10 @@ input[type="date"] {
     gap: 6px;
     min-height: 30px;
     padding: 6px 15px;
-    border: 1px solid #256629;
+    border: 1px solid #b8c8dc;
     border-radius: 4px;
-    background: #2e7d32;
-    color: #fff !important;
+    background: #e8eef7;
+    color: #234a73 !important;
     font-family: 'Segoe UI', Tahoma, sans-serif;
     font-size: 13px;
     font-weight: 600;
@@ -3445,12 +3450,12 @@ input[type="date"] {
 
     .content a[href*="Add"]:not([href*="Address" i]):not(td a):not(.pagination a):not([class*="pagination"] a):hover,
     .btn-add:hover,
+    .add-btn:hover,
     .content :is(button, input[type="button"], input[type="submit"]):is([id^="add" i], [name="add" i], [value="Add" i]):hover {
-        background: #1b5e20;
-        border-color: #174d1b;
-        color: #fff !important;
+        background: #d4e1f1;
+        border-color: #91abc9;
+        color: #173a60 !important;
     }
-
 
 /* =========================================================
    All table header rows: UCB red
@@ -3460,4 +3465,115 @@ input[type="date"] {
     background: linear-gradient(#e31b23, #b5141b);
     border-color: rgba(255, 255, 255, .22);
     color: #fff;
+}
+
+/* =========================================================
+   Search sections: 3 fields per row on every list page
+   Same cell padding, label/field sizes and gaps as before.
+   Each field = label cell + field cell. The table body becomes a
+   grid of 3 label/field pairs per row; the cells flow in order, so a
+   page with 5 fields shows 3 + 2 and one with 6 shows 3 + 3.
+   Labels never wrap. 3 per row > 2 per row > 1 per row on narrower windows.
+   ========================================================= */
+
+:is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+    --search-cols: 3;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) > tbody {
+        display: grid;
+        grid-template-columns: repeat(var(--search-cols), max-content minmax(0, 1fr));
+        align-items: center;
+    }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) > tbody > tr {
+            display: contents;
+        }
+
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td {
+        width: auto;
+        min-width: 0;
+        padding: 4px 6px 4px 3px;
+        vertical-align: middle;
+    }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:nth-child(odd) {
+            white-space: nowrap;
+        }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:nth-child(even) {
+            padding-right: 18px;
+        }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:empty {
+            display: none;
+        }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td[colspan] {
+            grid-column: 1 / -1;
+            white-space: normal;
+        }
+
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+            width: 100%;
+            min-width: 140px;
+            max-width: 260px;
+        }
+
+@media (max-width: 1250px) {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+        --search-cols: 2;
+    }
+}
+
+@media (max-width: 800px) {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+        --search-cols: 1;
+    }
+}
+
+/* =========================================================
+   Add forms (Owner Links / Contract Links): same label column and
+   same field width, so the two cards line up with each other
+   ========================================================= */
+
+:is(.owner-links-page, .contract-links-page) .form-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-bottom: 8px;
+    white-space: nowrap;
+}
+
+    :is(.owner-links-page, .contract-links-page) .form-row label {
+        display: block;
+        flex: 0 0 220px;
+        width: 220px;
+        min-width: 220px;
+    }
+
+    :is(.owner-links-page, .contract-links-page) .form-row :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        flex: 0 1 320px;
+        width: 320px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+@media (max-width: 700px) {
+    :is(.owner-links-page, .contract-links-page) .form-row {
+        flex-wrap: wrap;
+    }
+
+        :is(.owner-links-page, .contract-links-page) .form-row label {
+            flex-basis: 100%;
+            width: 100%;
+            min-width: 0;
+        }
 }
