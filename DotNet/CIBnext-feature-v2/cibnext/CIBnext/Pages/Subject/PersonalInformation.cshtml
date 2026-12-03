@@ -93,7 +93,7 @@
 
                         <td>Date Of Birth:</td>
                         <td>
-                            <input asp-for="Subject.DateOfBirth" type="date" />
+                            <input asp-for="Subject.DateOfBirth" type="date" lang="en-US" />
                         </td>
 
                         <td>Cif No:</td>
@@ -124,7 +124,7 @@
 
             @if (Model.SearchSubmitted)
             {
-                <h3>Total Count: @Model.TotalCount</h3>
+                <h3 class="total-count">Total Count: @Model.TotalCount</h3>
             }
 
             <form method="post" asp-page-handler="Delete" id="deleteForm">

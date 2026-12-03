@@ -7,6 +7,11 @@
     --box-border: #dde2e9;
     --input-border: #b4bfcc;
     --table-border: #c3cfdd;
+    --legend-size: 17px; /* section / nested fieldset titles */
+    --field-font-size: 14px; /* labels, inputs, dropdowns inside fieldsets */
+    --font-ui: 'Segoe UI', Tahoma, sans-serif;
+    --action-gap: 8px; /* space above action buttons (Search, Add, Clear, Back, Go to Error List ...) */
+    --action-gap-form: 14px; /* same, on Add / form pages */
 }
 
 html {
@@ -94,7 +99,7 @@ fieldset {
 
 legend {
     font-family: 'Segoe UI', Tahoma, sans-serif;
-    font-size: 15px;
+    font-size: var(--legend-size);
     font-weight: 600;
     color: #263746;
     padding: 0 5px;
@@ -126,9 +131,14 @@ td {
     box-shadow: 0 1px 4px rgba(31, 45, 61, .06);
 }
 
-    .address-box h4 {
+    .address-box h4,
+    .content fieldset :is(h3, h4) {
         margin-top: 8px;
         margin-bottom: 8px;
+        font-family: var(--font-ui);
+        font-size: var(--legend-size);
+        font-weight: 600;
+        color: #263746;
     }
 
 :is(fieldset, div, section, form):has(> .address-box) {
@@ -296,6 +306,7 @@ textarea:disabled {
 .add-institution-information-page .form-button,
 .add-installment-contract-page .btn,
 .add-non-installment-contract-page .btn {
+    margin-top: var(--action-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -418,6 +429,10 @@ button:disabled,
     cursor: not-allowed;
 }
 
+:where(.wrapper .content :is(button, input[type="submit"], input[type="button"], input[type="reset"], .btn):not(td *, th *, .pagination *, [class*="pagination"] *, .subject-code-container *, .confirm-buttons *, .message-overlay *, .validation-modal *, .form-row *)) {
+    margin-top: var(--action-gap);
+}
+
 /* ---------------------------------------------------------
    Go to Error List, Back and Download buttons
    Links inside tables, pagination and the error list pages
@@ -440,6 +455,7 @@ button:disabled,
 .content a[href*="Export" i],
 .content button[id*="download" i],
 .content button[id*="export" i] {
+    margin-top: var(--action-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -535,6 +551,7 @@ button:disabled,
 :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):not([class*="pagination"] a),
 [class*="error-list-page"] a:not(td a):not(.pagination a):not([class*="pagination"] a),
 .btn-clear {
+    margin-top: var(--action-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -826,6 +843,19 @@ button:disabled,
     }
 
 /* =========================================================
+   Record count ("Total Count: ...")
+   ========================================================= */
+
+/* named count elements, or any plain element that sits right above the table and holds only text */
+.content :is(.total-count, .record-count, .data-count, .total-records, .record-total, [class*="total-count" i], [class*="record-count" i], [class*="data-count" i], [class*="count-label" i]),
+.content :is(fieldset, form) > :is(p, div, span, strong, b, h4, h5, h6):not(:has(table, input, select, button, a, fieldset)):has(+ :is(table, div:has(> table))) {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #263445;
+}
+
+/* =========================================================
    Pagination (UCB red)
    inactive = medium red (clearly visible, but lighter than the
    active one), active = deep UCB red
@@ -841,14 +871,18 @@ button:disabled,
 
     .pagination span {
         display: inline-block;
-        padding: 4px 9px;
+        padding: 3px 8px;
+        font-size: 12px;
+        line-height: 1.4;
         margin-right: 2px;
         border-radius: 5px;
     }
 
 :is(.pagination, [class*="pagination"]) a {
     display: inline-block;
-    padding: 4px 9px;
+    padding: 3px 8px;
+    font-size: 12px;
+    line-height: 1.4;
     margin-right: 2px;
     border: 1px solid #d93a42;
     border-radius: 5px;
@@ -867,7 +901,9 @@ button:disabled,
 
 :is(.pagination, [class*="pagination"]) :is(span.current, span.active, a.current, a.active, .active > a, .active > span) {
     display: inline-block;
-    padding: 4px 9px;
+    padding: 3px 8px;
+    font-size: 12px;
+    line-height: 1.4;
     border: 1px solid #8f0b16;
     border-radius: 5px;
     background: #b5141b;
@@ -1652,7 +1688,7 @@ button:disabled,
     }
 
     .personal-information-page legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
@@ -1720,7 +1756,7 @@ button:disabled,
     }
 
     .add-personal-information-page legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
@@ -1751,7 +1787,7 @@ button:disabled,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-top: 10px;
+        margin-top: var(--action-gap-form);
         padding: 7px 18px;
         border: 1px solid transparent;
         border-radius: 4px;
@@ -1855,7 +1891,7 @@ button:disabled,
     }
 
     .institution-information-page legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
@@ -1915,7 +1951,7 @@ button:disabled,
 
     .add-institution-information-page legend {
         font-family: 'Segoe UI', Tahoma, sans-serif;
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
     }
 
@@ -1939,7 +1975,7 @@ button:disabled,
         align-items: center;
         justify-content: center;
         min-height: 30px;
-        margin-top: 10px;
+        margin-top: var(--action-gap-form);
         padding: 6px 15px;
         border: 1px solid #b8c8dc;
         border-radius: 4px;
@@ -1998,7 +2034,7 @@ button:disabled,
     }
 
     .owner-links-page legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
@@ -2296,6 +2332,10 @@ button:disabled,
             margin: 0;
         }
 
+    .add-non-installment-contract-page .btn {
+        margin-top: var(--action-gap-form);
+    }
+
 #messageModal .message-dialog {
     width: 400px;
     max-width: 100%;
@@ -2402,7 +2442,7 @@ button:disabled,
     }
 
     .add-installment-contract-page legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
@@ -2434,7 +2474,7 @@ button:disabled,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-top: 10px;
+        margin-top: var(--action-gap-form);
         padding: 6px 15px;
         min-height: 30px;
     }
@@ -2600,14 +2640,14 @@ button:disabled,
     }
 
     .borrower-section legend {
-        font-size: 15px;
+        font-size: var(--legend-size);
         font-weight: 600;
         padding: 0 5px;
     }
 
     .borrower-section label {
         display: block;
-        font-weight: 600;
+        font-weight: 400;
         margin-top: 8px;
         margin-bottom: 3px;
     }
@@ -2619,7 +2659,7 @@ button:disabled,
     }
 
 .borrower-btn {
-    margin-top: 10px;
+    margin-top: var(--action-gap-form);
     padding: 4px 14px;
 }
 
@@ -2661,14 +2701,14 @@ button:disabled,
 }
 
 .contracts-need-reported-page legend {
-    font-size: 15px;
+    font-size: var(--legend-size);
     font-weight: 600;
     padding: 0 5px;
 }
 
 .contracts-need-reported-page label {
     display: block;
-    font-weight: 600;
+    font-weight: 400;
     margin-top: 8px;
     margin-bottom: 3px;
 }
@@ -2680,7 +2720,7 @@ button:disabled,
 }
 
 .contracts-need-reported-page .contracts-need-reported-btn {
-    margin-top: 10px;
+    margin-top: var(--action-gap-form);
     padding: 4px 14px;
 }
 
@@ -2717,14 +2757,14 @@ button:disabled,
 }
 
 .contracts-ready-reported-page legend {
-    font-size: 15px;
+    font-size: var(--legend-size);
     font-weight: 600;
     padding: 0 5px;
 }
 
 .contracts-ready-reported-page label {
     display: block;
-    font-weight: 600;
+    font-weight: 400;
     margin-top: 8px;
     margin-bottom: 3px;
 }
@@ -2736,7 +2776,7 @@ button:disabled,
 }
 
 .contracts-ready-reported-page .contracts-ready-reported-btn {
-    margin-top: 10px;
+    margin-top: var(--action-gap-form);
     padding: 4px 14px;
 }
 
@@ -2747,6 +2787,9 @@ button:disabled,
    ========================================================= */
 
 .content fieldset {
+    font-family: var(--font-ui);
+    font-size: var(--field-font-size);
+    font-weight: 400;
     min-width: 0;
     margin-top: 6px;
     margin-bottom: 8px;
@@ -2764,7 +2807,7 @@ button:disabled,
 
 .content legend {
     font-family: 'Segoe UI', Tahoma, sans-serif;
-    font-size: 15px;
+    font-size: var(--legend-size);
     font-weight: 600;
     color: #263746;
     padding: 0 5px;
@@ -2782,14 +2825,14 @@ button:disabled,
 
 /* =========================================================
    Record Tables (all list pages share this design)
-   - The outer edge is a 1px ring (not an inner border), so the
-     red header and the body cells end on exactly the same edge.
+   - The outer edge belongs to the cells themselves: red on the header,
+     blue-grey on the body cells, so both end on exactly the same edge.
    - Cells stay on one line (no ragged row heights); if the table
      is wider than the card it scrolls inside the card.
    - Header text may wrap, so columns stay compact.
    ========================================================= */
 
-:is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) {
+:is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -2798,14 +2841,15 @@ button:disabled,
     overflow: hidden;
     background: #fff;
     font-size: 12.5px;
-    box-shadow: 0 0 0 1px #b9c8dc, 0 2px 8px rgba(31, 45, 61, .06);
+    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
 }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th {
         padding: 9px 6px;
         background: linear-gradient(#e31b23, #b5141b);
         border: 0;
         border-right: 1px solid rgba(255, 255, 255, .22);
+        border-top: 1px solid #c40f1e;
         color: #fff;
         font-size: 12.5px;
         font-weight: 600;
@@ -2816,11 +2860,15 @@ button:disabled,
         white-space: normal;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:last-child {
-            border-right: 0;
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:last-child {
+            border-right: 1px solid #c40f1e;
         }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td {
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:first-child {
+            border-left: 1px solid #c40f1e;
+        }
+
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td {
         padding: 7px 8px;
         border: 0;
         border-bottom: 1px solid #e3e9f0;
@@ -2831,38 +2879,42 @@ button:disabled,
         white-space: nowrap;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:last-child {
-            border-right: 0;
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:last-child {
+            border-right: 1px solid #b9c8dc;
         }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:last-child td {
-        border-bottom: 0;
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:first-child {
+            border-left: 1px solid #b9c8dc;
+        }
+
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:last-child td {
+        border-bottom: 1px solid #b9c8dc;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:nth-child(even) td {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:nth-child(even) td {
         background: #f6f9fc;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:hover td {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:hover td {
         background: #e8f1fb;
     }
 
     /* Checkbox column: fixed narrow width, centred */
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:has(> input[type="checkbox"]) {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
         padding: 4px;
         text-align: center;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:empty,
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:has(> input[type="checkbox"]) {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:empty,
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
     }
 
     /* Row action links (Edit/View) styled like the other buttons */
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a {
+    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -2882,7 +2934,7 @@ button:disabled,
         transition: background-color .15s ease, border-color .15s ease;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a:hover {
+        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a:hover {
             background: #0d47a1;
             border-color: #0a3a82;
             color: #fff !important;
@@ -2905,7 +2957,7 @@ button:disabled,
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
-    box-shadow: 0 0 0 1px #b9c8dc, 0 2px 8px rgba(31, 45, 61, .06);
+    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
 }
 
     :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th {
@@ -2913,6 +2965,7 @@ button:disabled,
         background: linear-gradient(#e31b23, #b5141b);
         border: 0;
         border-right: 1px solid rgba(255, 255, 255, .22);
+        border-top: 1px solid #c40f1e;
         color: #fff;
         font-weight: 600;
         letter-spacing: .2px;
@@ -2922,7 +2975,11 @@ button:disabled,
     }
 
         :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th:last-child {
-            border-right: 0;
+            border-right: 1px solid #c40f1e;
+        }
+
+        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th:first-child {
+            border-left: 1px solid #c40f1e;
         }
 
     :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td {
@@ -2936,11 +2993,15 @@ button:disabled,
     }
 
         :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td:last-child {
-            border-right: 0;
+            border-right: 1px solid #b9c8dc;
+        }
+
+        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td:first-child {
+            border-left: 1px solid #b9c8dc;
         }
 
     :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:last-child td {
-        border-bottom: 0;
+        border-bottom: 1px solid #b9c8dc;
     }
 
     :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:nth-child(even) td {
@@ -3295,13 +3356,13 @@ input[type="date"] {
         height: 18px;
         padding: 2px;
         border-radius: 4px;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
         opacity: 1;
         cursor: pointer;
     }
 
         input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            background-color: #e8eef7;
+            background-color: #e5e7eb;
         }
 
 /* =========================================================
@@ -3311,6 +3372,7 @@ input[type="date"] {
    ========================================================= */
 .content :is(a, button, input):is([class*="clear" i], [id*="clear" i], [name*="clear" i], [value="Clear" i], [type="reset"]),
 .content a[href*="clear" i]:not(td a) {
+    margin-top: var(--action-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3358,7 +3420,7 @@ input[type="date"] {
     height: auto;
     min-width: 130px;
     min-height: 32px;
-    margin-top: 10px;
+    margin-top: var(--action-gap-form);
     padding: 6px 16px 6px 36px;
     border: 1px solid #00665a;
     border-radius: 4px;
@@ -3411,6 +3473,12 @@ input[type="date"] {
     font-size: 14px;
 }
 
+.wrapper .content :is(label, input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), select, textarea) {
+    font-family: var(--font-ui);
+    font-size: var(--field-font-size);
+    font-weight: 400;
+}
+
 .content .auto-code,
 .content .readonly-box {
     min-height: 26px;
@@ -3427,6 +3495,7 @@ input[type="date"] {
 .btn-add,
 .add-btn,
 .content :is(button, input[type="button"], input[type="submit"]):is([id^="add" i], [name="add" i], [value="Add" i]) {
+    margin-top: var(--action-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3476,7 +3545,7 @@ input[type="date"] {
    Labels never wrap. 3 per row > 2 per row > 1 per row on narrower windows.
    ========================================================= */
 
-:is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+:is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
     --search-cols: 3;
     display: block;
     width: 100%;
@@ -3484,54 +3553,54 @@ input[type="date"] {
     max-width: 100%;
 }
 
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) > tbody {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) > tbody {
         display: grid;
         grid-template-columns: repeat(var(--search-cols), max-content minmax(0, 1fr));
         align-items: center;
     }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) > tbody > tr {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) > tbody > tr {
             display: contents;
         }
 
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td {
         width: auto;
         min-width: 0;
         padding: 4px 6px 4px 3px;
         vertical-align: middle;
     }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:nth-child(odd) {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td:nth-child(odd) {
             white-space: nowrap;
         }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:nth-child(even) {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td:nth-child(even) {
             padding-right: 18px;
         }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td:empty {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td:empty {
             display: none;
         }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td[colspan] {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td[colspan] {
             grid-column: 1 / -1;
             white-space: normal;
         }
 
-        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) td :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td :is(input:not([type="checkbox"]):not([type="radio"]), select) {
             width: 100%;
             min-width: 140px;
             max-width: 260px;
         }
 
 @media (max-width: 1250px) {
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
         --search-cols: 2;
     }
 }
 
 @media (max-width: 800px) {
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table ) {
+    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
         --search-cols: 1;
     }
 }
