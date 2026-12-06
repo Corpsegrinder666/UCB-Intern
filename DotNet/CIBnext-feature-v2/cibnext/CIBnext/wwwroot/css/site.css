@@ -7,11 +7,11 @@
     --box-border: #dde2e9;
     --input-border: #b4bfcc;
     --table-border: #c3cfdd;
-    --legend-size: 17px; /* section / nested fieldset titles */
-    --field-font-size: 14px; /* labels, inputs, dropdowns inside fieldsets */
+    --legend-size: 17px;
+    --field-font-size: 14px;
     --font-ui: 'Segoe UI', Tahoma, sans-serif;
-    --action-gap: 8px; /* space above action buttons (Search, Add, Clear, Back, Go to Error List ...) */
-    --action-gap-form: 14px; /* same, on Add / form pages */
+    --action-gap: 8px;
+    --action-gap-form: 14px;
 }
 
 html {
@@ -77,8 +77,6 @@ body {
     box-shadow: 0 3px 14px rgba(31, 45, 61, 0.05);
 }
 
-/* The fieldset is the single card. .section is only a layout wrapper. */
-
 fieldset {
     border: 1px solid var(--fieldset-border);
     margin-top: 10px;
@@ -113,13 +111,7 @@ td {
     padding: 3px;
 }
 
-/* ---------------------------------------------------------
-   Address cards
-   The parent of the cards becomes a grid, so the cards have
-   equal widths, equal gaps, and the first/last card line up
-   exactly with the padding of the outer card.
-   Pages set --address-cols (default 3).
-   --------------------------------------------------------- */
+/* Address cards */
 
 .address-box {
     min-width: 0;
@@ -217,8 +209,6 @@ textarea:disabled {
     background-color: #eef0f2;
 }
 
-/* Modern input appearance, without changing dimensions */
-
 .personal-information-page input:not([type="checkbox"]):not([type="radio"]),
 .personal-information-page select,
 .personal-information-page textarea,
@@ -294,9 +284,6 @@ textarea:disabled {
 
 /* =========================================================
    Shared Buttons
-   Original button colours and dimensions retained.
-   vertical-align: middle keeps every button (button, input
-   and link) on the same line in a row.
    ========================================================= */
 
 .btn-save,
@@ -383,8 +370,6 @@ textarea:disabled {
         color: #173a60 !important;
     }
 
-/* (Add buttons are styled in the "Add buttons" block near the end of this file) */
-
 button[data-owner-delete-open],
 button[data-installment-delete-open],
 button[data-contract-links-delete-open],
@@ -433,13 +418,7 @@ button:disabled,
     margin-top: var(--action-gap);
 }
 
-/* ---------------------------------------------------------
-   Go to Error List, Back and Download buttons
-   Links inside tables, pagination and the error list pages
-   are excluded from the orange "Go to Error List" rule
-   (they matched href*="Error" before, which turned the
-   error list's Clear link and page numbers orange).
-   --------------------------------------------------------- */
+/* Go to Error List, Back and Download buttons */
 
 .error-list-link,
 .goto-error-list,
@@ -537,16 +516,7 @@ button:disabled,
         color: #fff !important;
     }
 
-/* ---------------------------------------------------------
-   Error List pages: Back and Clear buttons
-   An error list page is detected by structure: it uses the
-   Personal / Institution page wrapper (or any class containing
-   "error-list") but has NO post form (the normal list pages
-   have a post form for the record table).
-   - Back  : blue-grey button
-   - Clear : red button (link that points to the error list)
-   Links inside tables and pagination are not touched.
-   --------------------------------------------------------- */
+/* Error list pages: Back and Clear */
 
 :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a:not(td a):not(.pagination a):not([class*="pagination"] a),
 [class*="error-list-page"] a:not(td a):not(.pagination a):not([class*="pagination"] a),
@@ -581,7 +551,7 @@ button:disabled,
         color: #fff !important;
     }
 
-/* Clear = the link that points back to the error list itself */
+/* Clear = link back to the error list */
 :is(.personal-information-page, .institution-information-page, [class*="error-list"]):not(:has(form[method="post"])) a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a),
 [class*="error-list-page"] a[href*="Error" i]:not(td a):not(.pagination a):not([class*="pagination"] a),
 .btn-clear {
@@ -599,9 +569,7 @@ button:disabled,
     }
 
 /* =========================================================
-   Message Popup (modern)
-   Red UCB header with the title inside it, message text coloured
-   by importance (error / warning / success / info)
+   Message Popup
    ========================================================= */
 
 @keyframes msgFade {
@@ -770,7 +738,7 @@ button:disabled,
         outline-offset: 2px;
     }
 
-/* Success (saved / deleted successfully): the only different popup */
+/* Success popup: green */
 .message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header,
 .message-overlay .message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header.success {
     background: linear-gradient(90deg, #43a047, #2e7d32);
@@ -797,9 +765,7 @@ button:disabled,
         outline-color: rgba(46, 125, 50, .3);
     }
 
-/* =========================================================
-   Delete Confirmation Dialog
-   ========================================================= */
+/* Delete Confirmation Dialog */
 
 .confirm-buttons {
     display: flex;
@@ -842,11 +808,8 @@ button:disabled,
         background: #e5e8ec;
     }
 
-/* =========================================================
-   Record count ("Total Count: ...")
-   ========================================================= */
+/* Record count */
 
-/* named count elements, or any plain element that sits right above the table and holds only text */
 .content :is(.total-count, .record-count, .data-count, .total-records, .record-total, [class*="total-count" i], [class*="record-count" i], [class*="data-count" i], [class*="count-label" i]),
 .content :is(fieldset, form) > :is(p, div, span, strong, b, h4, h5, h6):not(:has(table, input, select, button, a, fieldset)):has(+ :is(table, div:has(> table))) {
     font-size: 13px;
@@ -856,9 +819,7 @@ button:disabled,
 }
 
 /* =========================================================
-   Pagination (UCB red)
-   inactive = medium red (clearly visible, but lighter than the
-   active one), active = deep UCB red
+   Pagination
    ========================================================= */
 
 .pagination {
@@ -912,7 +873,7 @@ button:disabled,
 }
 
 /* =========================================================
-   Legacy Validation Popup (modern)
+   Legacy Validation Popup
    ========================================================= */
 
 .validation-modal {
@@ -1006,7 +967,6 @@ button:disabled,
 
 /* =========================================================
    Login Page
-   Original login styling retained
    ========================================================= */
 
 .login-page,
@@ -1551,9 +1511,7 @@ button:disabled,
     justify-content: center;
 }
 
-/* =========================================================
-   Index Page
-   ========================================================= */
+/* Index and Home pages */
 
 .index-logo-container {
     height: 75vh;
@@ -1565,10 +1523,6 @@ button:disabled,
 .index-logo {
     max-width: 250px;
 }
-
-/* =========================================================
-   Home Page
-   ========================================================= */
 
 .welcome-banner {
     font-size: 14px;
@@ -1630,9 +1584,7 @@ button:disabled,
     font-size: 15px;
 }
 
-/* =========================================================
-   Access Denied Page
-   ========================================================= */
+/* Access Denied page */
 
 .access-denied-container {
     text-align: center;
@@ -2039,9 +1991,6 @@ button:disabled,
         padding: 0 5px;
     }
 
-    /* The Add / Information sections keep their sideways scroll on small windows.
-       The Search Option section does not: it is laid out exactly like the
-       Contract Links search section (card fills the width, labels wrap). */
     .owner-links-page > form:not([method="get"]) > .section {
         overflow-x: auto;
         overflow-y: hidden;
@@ -2592,10 +2541,7 @@ button:disabled,
             background: #fff;
         }
 
-/* =========================================================
-   Error List pages - container and Back link spacing
-   (the table design is in "Error List Tables" below)
-   ========================================================= */
+/* Error list pages: container and Back link */
 
 .installment-contract-error-list-page .error-table-container {
     width: 100%;
@@ -2781,9 +2727,7 @@ button:disabled,
 }
 
 /* =========================================================
-   Cards: ONE design for every page
-   Matches the Add Personal Information card
-   (fieldset is the card, legend sits on the border)
+   Cards
    ========================================================= */
 
 .content fieldset {
@@ -2817,39 +2761,43 @@ button:disabled,
     padding: 0;
 }
 
-/* A card that holds a table scrolls sideways inside itself,
-   so a wide table can never poke out past the card's border */
+/* Cards that hold a data table: scroll sideways when the table is wide,
+   but never clip the table's rounded corners or shadow. */
 .content fieldset:has(table th) {
     overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 12px;
 }
 
 /* =========================================================
-   Record Tables (all list pages share this design)
-   - The outer edge belongs to the cells themselves: red on the header,
-     blue-grey on the body cells, so both end on exactly the same edge.
-   - Cells stay on one line (no ragged row heights); if the table
-     is wider than the card it scrolls inside the card.
-   - Header text may wrap, so columns stay compact.
+   Data Tables
+   Every table that has header cells uses this one design:
+   red header with a matching red edge, blue-grey body edge,
+   striped rows, hover, one-line cells.
+
+   Rounded corners are drawn by the four corner cells themselves
+   (not by clipping the table with overflow:hidden, which cut the
+   1px edge borders and made the corners look blurred/missing).
    ========================================================= */
 
-:is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) {
+.wrapper .content table:has(th) {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 0;
+    border-collapse: separate !important; /* "collapse" in page rules would kill the radius */
+    border-spacing: 0 !important;
+    border: 0 !important;
     border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
+    overflow: visible; /* no clipping -> corners stay sharp */
+    background: transparent;
     font-size: 12.5px;
     box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
 }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th {
+    .wrapper .content table:has(th) th {
         padding: 9px 6px;
         background: linear-gradient(#e31b23, #b5141b);
         border: 0;
-        border-right: 1px solid rgba(255, 255, 255, .22);
         border-top: 1px solid #c40f1e;
+        border-right: 1px solid rgba(255, 255, 255, .22);
         color: #fff;
         font-size: 12.5px;
         font-weight: 600;
@@ -2860,15 +2808,15 @@ button:disabled,
         white-space: normal;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:last-child {
-            border-right: 1px solid #c40f1e;
-        }
-
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:first-child {
+        .wrapper .content table:has(th) th:first-child {
             border-left: 1px solid #c40f1e;
         }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td {
+        .wrapper .content table:has(th) th:last-child {
+            border-right: 1px solid #c40f1e;
+        }
+
+    .wrapper .content table:has(th) td {
         padding: 7px 8px;
         border: 0;
         border-bottom: 1px solid #e3e9f0;
@@ -2879,137 +2827,94 @@ button:disabled,
         white-space: nowrap;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:last-child {
-            border-right: 1px solid #b9c8dc;
-        }
-
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:first-child {
+        .wrapper .content table:has(th) td:first-child {
             border-left: 1px solid #b9c8dc;
         }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:last-child td {
+        .wrapper .content table:has(th) td:last-child {
+            border-right: 1px solid #b9c8dc;
+        }
+
+    .wrapper .content table:has(th) tr:last-child td {
         border-bottom: 1px solid #b9c8dc;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:nth-child(even) td {
+    .wrapper .content table:has(th) tr:nth-child(even) td {
         background: #f6f9fc;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) tr:hover td {
+    .wrapper .content table:has(th) tr:hover td {
         background: #e8f1fb;
     }
 
-    /* Checkbox column: fixed narrow width, centred */
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td:has(> input[type="checkbox"]) {
+    .wrapper .content table:has(th) td:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
         padding: 4px;
         text-align: center;
     }
 
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:empty,
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) th:has(> input[type="checkbox"]) {
+    .wrapper .content table:has(th) th:empty,
+    .wrapper .content table:has(th) th:has(> input[type="checkbox"]) {
         width: 40px;
         min-width: 40px;
     }
 
-    /* Row action links (Edit/View) styled like the other buttons */
-    :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 26px;
-        padding: 3px 14px;
-        border: 1px solid #0d4f9e;
-        border-radius: 4px;
-        background: #1565c0;
-        color: #fff !important;
-        font-family: 'Segoe UI', Tahoma, sans-serif;
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 1.3;
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: background-color .15s ease, border-color .15s ease;
+    /* Rounded corners - top (header cells only, never body cells) */
+    .wrapper .content table:has(th) tr:first-child > th:first-child {
+        border-top-left-radius: 8px;
     }
 
-        :is( .personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table) ) td a:hover {
-            background: #0d47a1;
-            border-color: #0a3a82;
-            color: #fff !important;
-        }
+    .wrapper .content table:has(th) tr:first-child > th:last-child {
+        border-top-right-radius: 8px;
+    }
 
-/* =========================================================
-   Error List Tables
-   Exactly the same design as the record tables of the other
-   list pages (red header, shared outer edge, striped rows).
-   Matches a table with header cells that is NOT inside a post
-   form (Personal / Institution / any "error-list" wrapper)
-   and any .error-table. Long error messages may wrap.
-   ========================================================= */
+    /* Rounded corners - bottom (last row) */
+    .wrapper .content table:has(th) tr:last-child > td:first-child {
+        border-bottom-left-radius: 8px;
+    }
 
-:is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(31, 45, 61, .06);
+    .wrapper .content table:has(th) tr:last-child > td:last-child {
+        border-bottom-right-radius: 8px;
+    }
+
+    /* "No records" row spanning all columns */
+    .wrapper .content table:has(th) td[colspan] {
+        border-left: 1px solid #b9c8dc;
+        border-right: 1px solid #b9c8dc;
+    }
+
+/* Error list tables: long messages may wrap */
+.wrapper .content :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table) td,
+.wrapper .content .error-table td {
+    white-space: normal;
 }
 
-    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th {
-        padding: 9px 6px;
-        background: linear-gradient(#e31b23, #b5141b);
-        border: 0;
-        border-right: 1px solid rgba(255, 255, 255, .22);
-        border-top: 1px solid #c40f1e;
-        color: #fff;
-        font-weight: 600;
-        letter-spacing: .2px;
-        text-align: center;
-        vertical-align: middle;
-        white-space: nowrap;
-    }
+/* Row action links (Edit/View) */
+:is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26px;
+    padding: 3px 14px;
+    border: 1px solid #0d4f9e;
+    border-radius: 4px;
+    background: #1565c0;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
 
-        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th:last-child {
-            border-right: 1px solid #c40f1e;
-        }
-
-        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) th:first-child {
-            border-left: 1px solid #c40f1e;
-        }
-
-    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td {
-        padding: 8px 10px;
-        border: 0;
-        border-bottom: 1px solid #e3e9f0;
-        border-right: 1px solid #e9eef4;
-        background: #fff;
-        color: #263445;
-        vertical-align: middle;
-    }
-
-        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td:last-child {
-            border-right: 1px solid #b9c8dc;
-        }
-
-        :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) td:first-child {
-            border-left: 1px solid #b9c8dc;
-        }
-
-    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:last-child td {
-        border-bottom: 1px solid #b9c8dc;
-    }
-
-    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:nth-child(even) td {
-        background: #f6f9fc;
-    }
-
-    :is( :is(.personal-information-page, .institution-information-page, [class*="error-list"]) table:has(th):not(form[method="post"] table), .error-table ) tr:hover td {
-        background: #e8f1fb;
+    :is(.personal-information-page form[method="post"] table, .institution-information-page form[method="post"] table, .owner-links-page .owner-record-table, .owner-links-page table:has(th):not(.owner-search-table), .installment-contract-page table:not(.installment-search-table), .non-installment-contract-page table:not(.non-installment-search-table), .contract-links-page table:not(.contract-links-search-table)) td a:hover {
+        background: #0d47a1;
+        border-color: #0a3a82;
+        color: #fff !important;
     }
 
 /* =========================================================
@@ -3149,7 +3054,6 @@ button:disabled,
 
 /* =========================================================
    Add Pages - Responsive Fix
-   (kept after the rules above so it overrides their min-width values)
    ========================================================= */
 
 .add-personal-information-page,
@@ -3191,7 +3095,6 @@ button:disabled,
         max-width: calc(100% - 70px);
     }
 
-/* Address cards: 3 columns > 2 columns > 1 column */
 @media screen and (max-width: 1100px) {
     .add-personal-information-page {
         --address-cols: 2;
@@ -3265,7 +3168,7 @@ button:disabled,
 }
 
 /* =========================================================
-   Checkboxes and Radios (same size and look on every page)
+   Checkboxes and Radios
    ========================================================= */
 
 .content input[type="checkbox"],
@@ -3282,8 +3185,7 @@ button:disabled,
 }
 
 /* =========================================================
-   Find / Search Icon (same icon, same size, on every page)
-   26px square = same height as the input fields
+   Find / Search Icon
    ========================================================= */
 
 .content .find-btn,
@@ -3309,19 +3211,19 @@ button:disabled,
     cursor: pointer;
 }
 
-    .content .find-btn,
-    .content .search-btn:not(img),
-    .content .subject-code-container button,
+    .content .find-btn:hover,
+    .content .search-btn:not(img):hover,
+    .content .subject-code-container button:hover,
     .content :is(button, input[type="button"], a):is([id*="find" i], [class*="find" i], [name*="find" i], [value="Find" i], [title="Find" i]):not([type="submit"]):hover {
         background-color: #d4e1f1;
         border-color: #91abc9;
     }
 
-        .content .find-btn *,
-        .content .search-btn:not(img) *,
-        .content .subject-code-container button * {
-            display: none;
-        }
+    .content .find-btn *,
+    .content .search-btn:not(img) *,
+    .content .subject-code-container button * {
+        display: none;
+    }
 
 .content img.search-btn {
     content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
@@ -3343,7 +3245,7 @@ button:disabled,
     }
 
 /* =========================================================
-   Date Fields and Calendar Icon
+   Date Fields
    ========================================================= */
 
 input[type="date"] {
@@ -3366,10 +3268,9 @@ input[type="date"] {
         }
 
 /* =========================================================
-   Clear buttons: red on every page
-   Detected by class / id / name / value / reset type
-   (or add class="btn-clear" to a Clear button)
+   Clear buttons: red
    ========================================================= */
+
 .content :is(a, button, input):is([class*="clear" i], [id*="clear" i], [name*="clear" i], [value="Clear" i], [type="reset"]),
 .content a[href*="clear" i]:not(td a) {
     margin-top: var(--action-gap);
@@ -3402,9 +3303,7 @@ input[type="date"] {
     }
 
 /* =========================================================
-   Reporting pages: Download button (teal, with icon)
-   Contracts Ready To Report, Contracts Need To Be Reported,
-   Borrower Without Subject
+   Reporting pages: Download button
    ========================================================= */
 
 .content .contracts-need-reported-btn,
@@ -3453,7 +3352,7 @@ input[type="date"] {
     }
 
 /* =========================================================
-   Bigger content and data fields (same size as the report pages)
+   Field and font sizes
    ========================================================= */
 
 .content :is(.personal-information-page, .add-personal-information-page, .institution-information-page, .add-institution-information-page, .owner-links-page, .installment-contract-page, .add-installment-contract-page, .non-installment-contract-page, .add-non-installment-contract-page, .contract-links-page, .contracts-need-reported-page, .contracts-ready-reported-page, .borrower-section) {
@@ -3487,8 +3386,7 @@ input[type="date"] {
 }
 
 /* =========================================================
-   Add buttons: same colour as the Search buttons on every page
-   (Save buttons stay green)
+   Add buttons (same colour as Search; Save stays green)
    ========================================================= */
 
 .content a[href*="Add"]:not([href*="Address" i]):not(td a):not(.pagination a):not([class*="pagination"] a),
@@ -3526,9 +3424,7 @@ input[type="date"] {
         color: #173a60 !important;
     }
 
-/* =========================================================
-   All table header rows: UCB red
-   ========================================================= */
+/* All table header rows: UCB red */
 
 .content table:has(th) th {
     background: linear-gradient(#e31b23, #b5141b);
@@ -3537,12 +3433,7 @@ input[type="date"] {
 }
 
 /* =========================================================
-   Search sections: 3 fields per row on every list page
-   Same cell padding, label/field sizes and gaps as before.
-   Each field = label cell + field cell. The table body becomes a
-   grid of 3 label/field pairs per row; the cells flow in order, so a
-   page with 5 fields shows 3 + 2 and one with 6 shows 3 + 3.
-   Labels never wrap. 3 per row > 2 per row > 1 per row on narrower windows.
+   Search sections: 3 fields per row (3 > 2 > 1 on narrower windows)
    ========================================================= */
 
 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
@@ -3606,8 +3497,7 @@ input[type="date"] {
 }
 
 /* =========================================================
-   Add forms (Owner Links / Contract Links): same label column and
-   same field width, so the two cards line up with each other
+   Add forms (Owner Links / Contract Links)
    ========================================================= */
 
 :is(.owner-links-page, .contract-links-page) .form-row {

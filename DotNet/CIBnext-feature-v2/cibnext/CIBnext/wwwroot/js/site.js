@@ -797,6 +797,58 @@
     }
 
     /*
+     * Date fields (all pages)
+     *
+     * An unset date arrives from the server as 0001-01-01 (the minimum date),
+     * which shows as "01/01/0001". Show it as an empty mm/dd/yyyy field instead,
+     * exactly like the fields that are already empty (for example Date of Law Suit).
+     *
+     * The fields that were cleared are remembered. If the user leaves one empty,
+     * the original 0001-01-01 is put back just before the form is sent, so what
+     * the server receives is exactly what it received before.
+     */
+
+    function clearUnsetDates(root) {
+        (root || document).querySelectorAll('input[type="date"]').forEach(
+            function (input) {
+                if (input.value === "0001-01-01") {
+                    input.value = "";
+                    input.dataset.unsetDate = "true";
+                }
+            }
+        );
+    }
+
+    clearUnsetDates(document);
+
+    // Back/forward navigation can restore the page from the browser cache.
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            clearUnsetDates(document);
+        }
+    });
+
+    document.addEventListener("submit", function (event) {
+        const form = event.target;
+
+        if (
+            event.defaultPrevented ||
+            !form ||
+            form.tagName !== "FORM"
+        ) {
+            return;
+        }
+
+        form.querySelectorAll(
+            'input[type="date"][data-unset-date="true"]'
+        ).forEach(function (input) {
+            if (input.value === "") {
+                input.value = "0001-01-01";
+            }
+        });
+    });
+
+    /*
      * Escape closes ordinary messages only.
      * Delete confirmation stays separate and requires its own controls.
      */
