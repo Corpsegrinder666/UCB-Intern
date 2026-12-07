@@ -3536,3 +3536,108 @@ input[type="date"] {
             min-width: 0;
         }
 }
+
+/* =========================================================
+   Add pages: child section titles, search buttons, auto fields
+   ========================================================= */
+
+/* Child section titles (Permanent / Present / Business / Factory Address)
+   sit on the top border exactly like the parent legends (General, Personal ...) */
+.content fieldset .address-box {
+    position: relative;
+    margin-top: 16px;
+    padding-top: 20px;
+}
+
+    .content fieldset .address-box :is(h3, h4) {
+        position: absolute;
+        top: -0.5px;
+        left: 8px;
+        transform: translateY(-50%);
+        margin: 0;
+        padding: 0 5px;
+        font-family: var(--font-ui);
+        font-size: var(--legend-size);
+        font-weight: 600;
+        line-height: 1.25;
+        color: #263746;
+        background: linear-gradient(to bottom, #fff 50%, #f7f8fa 50%);
+    }
+
+/* Search (find) button: one look on every page.
+   !important is needed because some pages style their buttons as green submit buttons. */
+.content :is(.find-btn, .search-btn:not(img), .subject-code-container button) {
+    display: inline-block !important;
+    box-sizing: border-box !important;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    border: 1px solid #b8c8dc !important;
+    border-radius: 4px !important;
+    background: #e8eef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23234a73' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E") center / 15px 15px no-repeat !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    overflow: hidden;
+    vertical-align: top;
+    cursor: pointer;
+}
+
+    .content :is(.find-btn, .search-btn:not(img), .subject-code-container button):hover {
+        background-color: #d4e1f1 !important;
+        border-color: #91abc9 !important;
+    }
+
+.content img.search-btn {
+    vertical-align: top;
+}
+
+/* Input + search button groups (Smart ID, F.I. Subject Code):
+   the whole group is 180px wide, the same width as every other field, and both
+   parts share the same top edge. The gap is the normal space between them. */
+.content :is(.find-btn, img.search-btn, .search-btn:not(img)) {
+    margin-left: 0 !important;
+}
+
+.content :is(.smart-id-input, .subject-code-input) {
+    vertical-align: top;
+}
+
+@media (min-width: 901px) {
+    .content :is(.smart-id-input, .subject-code-input) {
+        width: 150px;
+        max-width: none;
+    }
+}
+
+/* [AUTO] fields: same shape and size as the other fields, keeping the grey read-only colour */
+.content .auto-code,
+.content :is(.add-personal-information-page, .add-institution-information-page) .auto-code {
+    display: inline-block;
+    box-sizing: border-box;
+    min-height: 26px;
+    height: 26px;
+    padding: 0 3px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: #eef0f2;
+    color: #667085;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+@media (min-width: 901px) {
+    .content .auto-code,
+    .content :is(.add-personal-information-page, .add-institution-information-page) .auto-code {
+        width: 180px;
+    }
+}
+
+/* Checkbox + title: checkbox first, title right next to it (same as Add Installment Contract) */
+.content td > input[type="checkbox"] + label,
+.content td > label:has(> input[type="checkbox"]) {
+    vertical-align: middle;
+    cursor: pointer;
+}
