@@ -48,15 +48,6 @@
                 </tr>
 
                 <tr>
-                    <td>F.I. Code</td>
-                    <td>
-                        <input value="046" class="readonly-box" readonly />
-                    </td>
-                    <td></td>
-                    <td></td>
-                </tr>
-
-                <tr>
                     <td class="label-hint">F.I. Subject Code</td>
                     <td>
                         <input asp-for="Contract.FISubjectCode"
@@ -67,18 +58,18 @@
                             Find
                         </button>
                     </td>
-                    <td>Starting Date of Contract</td>
+                    <td>F.I. Code</td>
                     <td>
-                        <input asp-for="Contract.StartingDate" type="date" />
+                        <input value="046" class="readonly-box" readonly />
                     </td>
                 </tr>
 
                 <tr>
                     <td class="label-hint">CBS A/C No.</td>
                     <td><input asp-for="Contract.UbsAccountNo" /></td>
-                    <td>Request Date of Contract</td>
+                    <td>Starting Date of Contract</td>
                     <td>
-                        <input asp-for="Contract.RequestDate" type="date" />
+                        <input asp-for="Contract.StartingDate" type="date" />
                     </td>
                 </tr>
 
@@ -96,9 +87,9 @@
                             <input asp-for="Contract.FIContractCode" />
                         }
                     </td>
-                    <td>Planned End Date of Contract</td>
+                    <td>Request Date of Contract</td>
                     <td>
-                        <input asp-for="Contract.PlannedEndDate" type="date" />
+                        <input asp-for="Contract.RequestDate" type="date" />
                     </td>
                 </tr>
 
@@ -110,9 +101,9 @@
                             <option value="">--Select--</option>
                         </select>
                     </td>
-                    <td>Actual End Date of Contract</td>
+                    <td>Planned End Date of Contract</td>
                     <td>
-                        <input asp-for="Contract.ActualEndDate" type="date" />
+                        <input asp-for="Contract.PlannedEndDate" type="date" />
                     </td>
                 </tr>
 
@@ -124,9 +115,9 @@
                             <option value="">--Select--</option>
                         </select>
                     </td>
-                    <td>Date of Last Payment</td>
+                    <td>Actual End Date of Contract</td>
                     <td>
-                        <input asp-for="Contract.DateOfLastPayment" type="date" />
+                        <input asp-for="Contract.ActualEndDate" type="date" />
                     </td>
                 </tr>
 
@@ -138,11 +129,10 @@
                             <option value="">--Select--</option>
                         </select>
                     </td>
+                    <td>Date of Last Payment</td>
                     <td>
-                        <input type="checkbox" asp-for="SubsidizedCreditFlag" />
-                        <label asp-for="SubsidizedCreditFlag">Subsidized Credit</label>
+                        <input asp-for="Contract.DateOfLastPayment" type="date" />
                     </td>
-                    <td></td>
                 </tr>
 
                 <tr>
@@ -154,8 +144,8 @@
                         </select>
                     </td>
                     <td>
-                        <input type="checkbox" asp-for="PreFinanceFlag" />
-                        <label asp-for="PreFinanceFlag">Pre-Finance of Loan</label>
+                        <input type="checkbox" asp-for="SubsidizedCreditFlag" />
+                        <label asp-for="SubsidizedCreditFlag">Subsidized Credit</label>
                     </td>
                     <td></td>
                 </tr>
@@ -168,7 +158,10 @@
                             <option value="">--Select--</option>
                         </select>
                     </td>
-                    <td></td>
+                    <td>
+                        <input type="checkbox" asp-for="PreFinanceFlag" />
+                        <label asp-for="PreFinanceFlag">Pre-Finance of Loan</label>
+                    </td>
                     <td></td>
                 </tr>
 

@@ -614,7 +614,7 @@ button:disabled,
 
 .message-dialog {
     width: 100%;
-    max-width: 480px;
+    max-width: 460px;
     background: #fff;
     border-radius: 16px;
     box-shadow: 0 24px 60px rgba(15, 23, 42, .28), 0 2px 8px rgba(15, 23, 42, .08);
@@ -623,31 +623,65 @@ button:disabled,
     animation: msgPop .18s ease-out;
 }
 
+/* Header: always the red theme; only the icon colour follows the message type */
 .message-header,
-.message-overlay .message-dialog .message-header,
-.message-overlay .message-dialog .message-header.error,
-.message-overlay .message-dialog .message-header.warning,
-.message-overlay .message-dialog .message-header.success,
-.message-overlay .message-dialog .message-header.info {
+.message-overlay .message-dialog .message-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px 14px 24px;
+    padding: 14px 16px 14px 20px;
     background: linear-gradient(90deg, #E31B23, #b5141b);
     border-bottom: 0;
     color: #fff;
 }
 
-    .message-header h3,
-    .message-header.error h3,
-    .message-header.warning h3,
-    .message-header.success h3,
-    .message-header.info h3 {
+    .message-header h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
         margin: 0;
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: .2px;
         color: #fff;
+    }
+
+        .message-header h3::before {
+            content: "!";
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #fff;
+            color: #e65100;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+    .message-header.error h3::before {
+        content: "\00D7";
+        color: #c62828;
+        font-size: 19px;
+    }
+
+    .message-header.success h3::before {
+        content: "\2713";
+        color: #2e7d32;
+    }
+
+    .message-header.info h3::before {
+        content: "i";
+        color: #1565c0;
+        font-family: Georgia, serif;
+        font-style: italic;
     }
 
 .message-close {
@@ -671,26 +705,71 @@ button:disabled,
         background: rgba(255, 255, 255, .2);
     }
 
-.message-body,
-.message-body.error,
-.message-body.warning,
-.message-body.info {
-    padding: 22px 26px 14px;
+/* Body: normal text colour, one paragraph or a tidy list (built by site.js) */
+.message-body {
+    --message-accent: #E31B23;
+    padding: 20px 24px 10px;
     background: #fff;
-    color: #c62828;
+    color: #263445;
     font-size: 14.5px;
-    line-height: 1.8;
-    white-space: pre-line;
+    line-height: 1.6;
+    white-space: normal;
     overflow-wrap: anywhere;
     max-height: 55vh;
     overflow-y: auto;
 }
 
+    .message-body.warning {
+        --message-accent: #e65100;
+    }
+
+    .message-body.info {
+        --message-accent: #1565c0;
+    }
+
+    .message-body.success {
+        --message-accent: #2e7d32;
+    }
+
+    .message-body .message-text,
+    .message-body .message-intro {
+        margin: 0;
+    }
+
+    .message-body .message-intro {
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .message-body .message-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .message-body .message-list li {
+            position: relative;
+            padding-left: 20px;
+        }
+
+            .message-body .message-list li::before {
+                content: "";
+                position: absolute;
+                left: 3px;
+                top: .62em;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--message-accent);
+            }
+
 .message-footer {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 14px 24px 20px;
+    padding: 12px 24px 20px;
     background: #fff;
     border-top: 0;
     text-align: right;
@@ -699,11 +778,7 @@ button:disabled,
 .message-ok,
 .message-button,
 .message-overlay .message-dialog .message-ok,
-.message-overlay .message-dialog .message-button,
-.message-overlay .message-dialog .message-button.error,
-.message-overlay .message-dialog .message-button.warning,
-.message-overlay .message-dialog .message-button.success,
-.message-overlay .message-dialog .message-button.info {
+.message-overlay .message-dialog .message-button {
     min-width: 92px;
     padding: 9px 26px;
     border: 1px solid transparent;
@@ -726,6 +801,18 @@ button:disabled,
         box-shadow: 0 4px 10px rgba(15, 23, 42, .2);
     }
 
+    /* Cancel buttons stay neutral */
+    .message-overlay .message-dialog .message-button.confirm-cancel {
+        background: #f1f3f5;
+        border-color: #d6dbe2;
+        color: #374151;
+        box-shadow: none;
+    }
+
+        .message-overlay .message-dialog .message-button.confirm-cancel:hover {
+            background: #e5e8ec;
+        }
+
     .message-ok:active,
     .message-button:active {
         transform: translateY(1px);
@@ -736,33 +823,6 @@ button:disabled,
     .message-close:focus-visible {
         outline: 3px solid rgba(227, 27, 35, .25);
         outline-offset: 2px;
-    }
-
-/* Success popup: green */
-.message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header,
-.message-overlay .message-dialog:has(.message-header.success, .message-body.success, .message-button.success, .message-ok.success) .message-header.success {
-    background: linear-gradient(90deg, #43a047, #2e7d32);
-}
-
-.message-dialog .message-body.success {
-    color: #2e7d32;
-}
-
-.message-overlay .message-dialog .message-button.success,
-.message-dialog:has(.message-body.success) .message-ok,
-.message-dialog:has(.message-body.success) .message-button {
-    background: #2e7d32;
-}
-
-    .message-overlay .message-dialog .message-button.success:hover,
-    .message-dialog:has(.message-body.success) .message-ok:hover,
-    .message-dialog:has(.message-body.success) .message-button:hover {
-        background: #1b5e20;
-    }
-
-    .message-dialog:has(.message-body.success) .message-ok:focus-visible,
-    .message-dialog:has(.message-body.success) .message-button:focus-visible {
-        outline-color: rgba(46, 125, 50, .3);
     }
 
 /* Delete Confirmation Dialog */
@@ -2210,45 +2270,19 @@ button:disabled,
         width: 100%;
         max-width: 100%;
         border-collapse: collapse;
-        table-layout: fixed;
     }
 
+        /* same cell padding and field size as the other Add pages */
         .add-non-installment-contract-page .non-installment-contract-table td {
-            padding: 5px;
+            padding: 3px;
             vertical-align: middle;
-            box-sizing: border-box;
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(1),
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(3) {
-                width: 22%;
-                white-space: normal;
-            }
-
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(2),
-            .add-non-installment-contract-page .non-installment-contract-table td:nth-child(4) {
-                width: 28%;
-            }
-
-        .add-non-installment-contract-page .non-installment-contract-table col:nth-child(1),
-        .add-non-installment-contract-page .non-installment-contract-table col:nth-child(3) {
-            width: 22%;
-        }
-
-        .add-non-installment-contract-page .non-installment-contract-table col:nth-child(2),
-        .add-non-installment-contract-page .non-installment-contract-table col:nth-child(4) {
-            width: 28%;
         }
 
         .add-non-installment-contract-page .non-installment-contract-table input:not([type="checkbox"]),
         .add-non-installment-contract-page .non-installment-contract-table select {
-            padding: 5px;
-            box-sizing: border-box;
-            width: 100%;
+            width: 180px;
+            height: 22px;
             max-width: 100%;
-            min-width: 0;
         }
 
         .add-non-installment-contract-page .non-installment-contract-table input[type="checkbox"] {
@@ -2258,43 +2292,34 @@ button:disabled,
 
     .add-non-installment-contract-page .readonly-box {
         background-color: #eee;
+        color: #666;
     }
 
     .add-non-installment-contract-page .subject-code-container {
         display: flex;
         align-items: center;
-        gap: 5px;
-        width: 100%;
+        gap: 4px;
+        width: 180px;
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
     }
 
-        .add-non-installment-contract-page .subject-code-container input {
-            flex: 1 1 0;
-            width: 0;
-            min-width: 0;
-        }
+    /* 150px field + 4px gap + 26px button = 180px, the same width as every other field */
+    .add-non-installment-contract-page .non-installment-contract-table .subject-code-container input {
+        flex: 0 1 150px;
+        width: 150px;
+        min-width: 0;
+    }
 
-        .add-non-installment-contract-page .subject-code-container button {
-            flex: 0 0 auto;
-            margin: 0;
-        }
+    .add-non-installment-contract-page .subject-code-container button {
+        flex: 0 0 auto;
+        margin: 0;
+    }
 
     .add-non-installment-contract-page .btn {
         margin-top: var(--action-gap-form);
     }
-
-#messageModal .message-dialog {
-    width: 400px;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-#messageModal .message-body {
-    overflow-wrap: anywhere;
-    white-space: normal;
-}
 
 /* =========================================================
    Non-Installment Contract Page
@@ -2929,20 +2954,6 @@ button:disabled,
     .login-page .login-box {
         margin: auto;
     }
-
-    .add-non-installment-contract-page .non-installment-contract-table td {
-        padding: 4px;
-    }
-
-        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(1),
-        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(3) {
-            width: 24%;
-        }
-
-        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(2),
-        .add-non-installment-contract-page .non-installment-contract-table td:nth-child(4) {
-            width: 26%;
-        }
 }
 
 @media (max-width: 800px) {
@@ -2969,55 +2980,6 @@ button:disabled,
     .non-installment-contract-page .section,
     .contract-links-page .section {
         overflow-x: auto;
-    }
-
-    .personal-information-page table {
-        min-width: 700px;
-    }
-
-    .institution-information-page table {
-        min-width: 750px;
-    }
-
-    .add-personal-information-page table {
-        min-width: 600px;
-    }
-}
-
-@media (max-width: 700px) {
-    .add-institution-information-page fieldset {
-        overflow-x: auto;
-    }
-
-    .add-institution-information-page table {
-        min-width: 600px;
-    }
-}
-
-@media (max-width: 600px) {
-    .add-non-installment-contract-page .non-installment-contract-table,
-    .add-non-installment-contract-page .non-installment-contract-table tbody,
-    .add-non-installment-contract-page .non-installment-contract-table tr,
-    .add-non-installment-contract-page .non-installment-contract-table td {
-        display: block;
-        width: 100% !important;
-    }
-
-        .add-non-installment-contract-page .non-installment-contract-table td {
-            padding: 4px 0;
-        }
-
-            .add-non-installment-contract-page .non-installment-contract-table td:empty {
-                display: none;
-            }
-
-        .add-non-installment-contract-page .non-installment-contract-table input:not([type="checkbox"]),
-        .add-non-installment-contract-page .non-installment-contract-table select {
-            width: 100%;
-        }
-
-    .add-non-installment-contract-page .subject-code-container {
-        width: 100%;
     }
 }
 
@@ -3095,64 +3057,7 @@ button:disabled,
         max-width: calc(100% - 70px);
     }
 
-@media screen and (max-width: 1100px) {
-    .add-personal-information-page {
-        --address-cols: 2;
-    }
-}
-
-@media screen and (max-width: 900px) {
-    .add-personal-information-page,
-    .add-institution-information-page {
-        --address-cols: 1;
-    }
-
-        .add-personal-information-page table,
-        .add-personal-information-page tbody,
-        .add-personal-information-page tr,
-        .add-personal-information-page td,
-        .add-institution-information-page table,
-        .add-institution-information-page tbody,
-        .add-institution-information-page tr,
-        .add-institution-information-page td,
-        .add-installment-contract-page table,
-        .add-installment-contract-page tbody,
-        .add-installment-contract-page tr,
-        .add-installment-contract-page td {
-            display: block;
-            width: 100%;
-            min-width: 0;
-            max-width: 100%;
-        }
-
-        .add-personal-information-page td,
-        .add-institution-information-page td,
-        .add-installment-contract-page td {
-            padding: 3px 0;
-        }
-
-            .add-personal-information-page td:empty,
-            .add-institution-information-page td:empty,
-            .add-installment-contract-page td:empty {
-                display: none;
-            }
-
-        .add-personal-information-page input:not([type="checkbox"]):not([type="radio"]),
-        .add-personal-information-page select,
-        .add-institution-information-page input:not([type="checkbox"]):not([type="radio"]),
-        .add-institution-information-page select,
-        .add-installment-contract-page input:not([type="checkbox"]):not([type="radio"]),
-        .add-installment-contract-page select,
-        .add-personal-information-page .auto-code,
-        .add-institution-information-page .auto-code,
-        .add-installment-contract-page .readonly-box {
-            width: 100%;
-        }
-
-    .add-installment-contract-page .subject-code-input {
-        width: calc(100% - 70px);
-    }
-}
+/* The layout steps for the Add pages are in the "Responsive layout" block at the end of this file. */
 
 @media screen and (max-width: 480px) {
     .add-personal-information-page .btn,
@@ -3484,18 +3389,6 @@ input[type="date"] {
             max-width: 260px;
         }
 
-@media (max-width: 1250px) {
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
-        --search-cols: 2;
-    }
-}
-
-@media (max-width: 800px) {
-    :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
-        --search-cols: 1;
-    }
-}
-
 /* =========================================================
    Add forms (Owner Links / Contract Links)
    ========================================================= */
@@ -3524,18 +3417,6 @@ input[type="date"] {
         min-width: 0;
         max-width: 100%;
     }
-
-@media (max-width: 700px) {
-    :is(.owner-links-page, .contract-links-page) .form-row {
-        flex-wrap: wrap;
-    }
-
-        :is(.owner-links-page, .contract-links-page) .form-row label {
-            flex-basis: 100%;
-            width: 100%;
-            min-width: 0;
-        }
-}
 
 /* =========================================================
    Add pages: child section titles, search buttons, auto fields
@@ -3640,4 +3521,209 @@ input[type="date"] {
 .content td > label:has(> input[type="checkbox"]) {
     vertical-align: middle;
     cursor: pointer;
+}
+
+/* =========================================================
+   Add pages: General section - Branch field
+   The last column of the General table shrinks to its 180px field, so the
+   full-width Branch field ends exactly where Cif No / Borrower Name ends.
+   ========================================================= */
+
+.content .general-table > tbody > tr > td:nth-child(4) {
+    width: 1%;
+}
+
+.content .general-table .branch-select {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* =========================================================
+   Responsive layout
+   The menu collapses by itself on narrow windows, and site.js puts
+   cw-1000 / cw-900 / cw-780 / cw-640 / cw-560 / cw-420 on the content area when it is
+   narrower than that many pixels. Every page steps down gradually:
+
+   wide      label | field   label | field
+   cw-900/780 label | field          (each pair on its own line)
+   cw-560    label
+             field                   (full width)
+   ========================================================= */
+
+/* Never let a form section force the page wider than the window */
+.content fieldset {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* List tables: keep their width and scroll sideways inside the box (same as Owner Links) */
+.wrapper .content table:has(th) {
+    min-width: 760px;
+}
+
+/* ---- Add pages: label | field pairs, one pair per line ---- */
+.content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table,
+.content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))),
+.content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+    .content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table > tbody,
+    .content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))) > tbody,
+    .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) > tbody {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 8px;
+        align-items: center;
+    }
+
+        .content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table > tbody > tr,
+        .content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))) > tbody > tr,
+        .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) > tbody > tr {
+            display: contents;
+        }
+
+    .content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table td,
+    .content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))) td,
+    .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) td {
+        width: auto !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+        /* spacer cells of a row (3rd and 4th cell) disappear; a checkbox + title takes the full line */
+        .content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table td:empty:nth-child(n+3),
+        .content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))) td:empty:nth-child(n+3),
+        .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) td:empty:nth-child(n+3) {
+            display: none;
+        }
+
+        .content.cw-900 :is(.add-installment-contract-page, .add-non-installment-contract-page) table td:has(> input[type="checkbox"]),
+        .content.cw-780 :is(.add-personal-information-page, .add-institution-information-page) table:not(:has(td:nth-child(5))) td:has(> input[type="checkbox"]),
+        .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) td:has(> input[type="checkbox"]) {
+            grid-column: 1 / -1;
+        }
+
+/* the Branch field is a normal field again */
+.content.cw-780 .general-table .branch-select {
+    width: 180px;
+}
+
+/* ---- Add pages: address cards 3 > 2 > 1 ---- */
+.content.cw-780 .add-personal-information-page {
+    --address-cols: 2;
+}
+
+.content.cw-560 :is(.add-personal-information-page, .add-institution-information-page) {
+    --address-cols: 1;
+}
+
+/* ---- Add pages: label above field, full width fields ---- */
+/* repeated class: must beat the narrower-step rules above */
+.content.cw-560.cw-560.cw-560 :is(.add-personal-information-page, .add-institution-information-page, .add-installment-contract-page, .add-non-installment-contract-page) table > tbody {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.content.cw-560 :is(.add-personal-information-page, .add-institution-information-page, .add-installment-contract-page, .add-non-installment-contract-page) table td {
+    padding: 3px 0;
+}
+
+    .content.cw-560 :is(.add-personal-information-page, .add-institution-information-page, .add-installment-contract-page, .add-non-installment-contract-page) table td:nth-child(odd):not(:has(> input, > select)) {
+        padding-top: 8px;
+    }
+
+.content.cw-560 :is(.add-personal-information-page, .add-institution-information-page, .add-installment-contract-page, .add-non-installment-contract-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, .auto-code, .readonly-box) {
+    width: 100%;
+}
+
+.content.cw-560 :is(.add-personal-information-page, .add-institution-information-page, .add-installment-contract-page, .add-non-installment-contract-page) input:is(.smart-id-input, .subject-code-input):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    width: calc(100% - 34px);
+    max-width: none;
+}
+
+.content.cw-560 .add-non-installment-contract-page .subject-code-container {
+    width: 100%;
+}
+
+.content.cw-560 .add-non-installment-contract-page .non-installment-contract-table .subject-code-container input {
+    flex: 1 1 0;
+    width: 0;
+}
+
+/* ---- Search sections: 3 fields per row > 2 > 1 ---- */
+.content.cw-900 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
+    --search-cols: 2;
+}
+
+.content.cw-640 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) {
+    --search-cols: 1;
+}
+
+.content.cw-420 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) > tbody {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.content.cw-420 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td:nth-child(odd) {
+    white-space: normal;
+    padding-bottom: 0;
+}
+
+.content.cw-420 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td:nth-child(even) {
+    padding-right: 3px;
+}
+
+.content.cw-420 :is( .personal-information-page form[method="get"] table, .institution-information-page .institution-search-table, .owner-links-page .owner-search-table, .installment-contract-page .installment-search-table, .non-installment-contract-page .non-installment-search-table, .contract-links-page .contract-links-search-table, .content form[method="get"] table:not(:has(th)) ) td :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* ---- Owner / Contract link forms: label above field on narrow windows ---- */
+.content.cw-560 :is(.owner-links-page, .contract-links-page) .form-row {
+    flex-wrap: wrap;
+}
+
+    .content.cw-560 :is(.owner-links-page, .contract-links-page) .form-row label {
+        flex-basis: 100%;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .content.cw-560 :is(.owner-links-page, .contract-links-page) .form-row :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+/* ---- Small screens: smaller menu and page margins ---- */
+@media (max-width: 900px) {
+    .sidebar.collapsed {
+        width: 56px;
+        padding: 18px 6px;
+    }
+
+    .content {
+        padding: 16px;
+    }
+
+    .header,
+    .info-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .info-bar {
+        gap: 8px 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-left .titles p {
+        display: none;
+    }
+
+    .content {
+        padding: 10px;
+    }
 }

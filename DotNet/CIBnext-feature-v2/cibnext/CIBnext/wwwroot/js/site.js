@@ -12,6 +12,184 @@
     };
 
     /*
+     * Message popups: one consistent look on every page.
+     *
+     * - Title: generic or oddly worded titles become "Please Check" / "Error"
+     *   / "Success" / "Information"; other titles are put in Title Case.
+     * - Text: <br/> tags, new lines and leading "- " bullets are cleaned up.
+     *   One line becomes a paragraph, several lines become a bullet list.
+     * - Type: popups that carry no type (success / warning / error / info)
+     *   get one from their wording, so header, bullets and OK button match.
+     */
+
+    const messageTypes = ["error", "warning", "success", "info"];
+
+    const defaultTitles = {
+        error: "Error",
+        warning: "Please Check",
+        success: "Success",
+        info: "Information"
+    };
+
+    const genericTitles = [
+        "message",
+        "validation",
+        "validation message",
+        "validation required",
+        "please check",
+        "please check your information"
+    ];
+
+    const smallWords = [
+        "a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or",
+        "the", "to"
+    ];
+
+    function toTitleCase(text) {
+        return text
+            .toLowerCase()
+            .split(/\s+/)
+            .map(function (word, index) {
+                if (index > 0 && smallWords.indexOf(word) !== -1) {
+                    return word;
+                }
+
+                return word.charAt(0).toUpperCase() + word.slice(1);
+            })
+            .join(" ");
+    }
+
+    function readMessageLines(element) {
+        const html = element.innerHTML.replace(/<br\s*\/?>/gi, "\n");
+
+        // DOMParser keeps the text only and never runs scripts or loads images.
+        const text = new DOMParser()
+            .parseFromString(html, "text/html")
+            .body.textContent
+            .replace(/&lt;br\s*\/?&gt;|<br\s*\/?>/gi, "\n");
+
+        return text
+            .split(/\r?\n/)
+            .map(function (line) {
+                return line
+                    .replace(/^\s*[-\u2022*]\s+/, "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            })
+            .filter(function (line) {
+                return line.length > 0;
+            });
+    }
+
+    function tidyLine(line) {
+        let result = line.charAt(0).toUpperCase() + line.slice(1);
+
+        // A closing full stop for sentences; codes and "label: value" stay as typed.
+        if (/[A-Za-z]$/.test(result) && result.indexOf(":") === -1) {
+            result += ".";
+        }
+
+        return result;
+    }
+
+    function guessMessageType(text) {
+        if (/successfully|saved\.?$/i.test(text)) {
+            return "success";
+        }
+
+        if (/failed|could not|unexpected error|unable to/i.test(text)) {
+            return "error";
+        }
+
+        return "warning";
+    }
+
+    function formatMessagePopup(modal) {
+        const header = modal.querySelector(".message-header");
+        const body = modal.querySelector(".message-body");
+
+        if (!header || !body || body.dataset.formatted === "true") {
+            return;
+        }
+
+        const lines = readMessageLines(body).map(tidyLine);
+        const plainText = lines.join(" ");
+
+        let type = messageTypes.find(function (name) {
+            return header.classList.contains(name) ||
+                body.classList.contains(name);
+        });
+
+        if (!type) {
+            type = guessMessageType(plainText);
+        }
+
+        // header, body and the OK button always share the type
+        [header, body].concat(
+            Array.prototype.slice.call(
+                modal.querySelectorAll(".message-footer .message-button, .message-footer .message-ok")
+            )
+        ).forEach(function (element) {
+            messageTypes.forEach(function (name) {
+                element.classList.toggle(name, name === type);
+            });
+        });
+
+        // title
+        const heading = header.querySelector("h3, h5");
+
+        if (heading) {
+            const original = heading.textContent.trim();
+            let title;
+
+            if (!original || genericTitles.indexOf(original.toLowerCase()) !== -1) {
+                title = defaultTitles[type];
+
+                if (type === "error" && /sav(e|ing)/i.test(plainText)) {
+                    title = "Save Failed";
+                }
+            } else {
+                title = toTitleCase(original);
+            }
+
+            heading.textContent = title;
+        }
+
+        // text
+        body.textContent = "";
+
+        let items = lines;
+
+        if (lines.length > 1 && /:$/.test(lines[0])) {
+            const intro = document.createElement("p");
+            intro.className = "message-intro";
+            intro.textContent = lines[0];
+            body.appendChild(intro);
+            items = lines.slice(1);
+        }
+
+        if (items.length === 1 && body.children.length === 0) {
+            const paragraph = document.createElement("p");
+            paragraph.className = "message-text";
+            paragraph.textContent = items[0];
+            body.appendChild(paragraph);
+        } else if (items.length > 0) {
+            const list = document.createElement("ul");
+            list.className = "message-list";
+
+            items.forEach(function (item) {
+                const entry = document.createElement("li");
+                entry.textContent = item;
+                list.appendChild(entry);
+            });
+
+            body.appendChild(list);
+        }
+
+        body.dataset.formatted = "true";
+    }
+
+    /*
      * Sidebar and menu functionality
      */
 
@@ -33,6 +211,49 @@
                 sidebar.classList.contains("collapsed")
             );
         });
+    }
+
+    /*
+     * Responsive layout
+     * 1) The content area gets cw-NNN classes (cw-900 = narrower than 900px, ...).
+     *    The CSS uses them, so every page adapts to the width it really has,
+     *    whether the menu is open or collapsed.
+     * 2) The menu is never opened or closed automatically while the window is
+     *    resized. Only when a page loads in a narrow window and the menu has
+     *    never been toggled, it starts collapsed (nothing is saved).
+     */
+
+    if (
+        sidebar &&
+        window.matchMedia("(max-width: 900px)").matches &&
+        localStorage.getItem("cibSidebarCollapsed") === null
+    ) {
+        sidebar.classList.add("collapsed");
+    }
+
+    const contentArea = document.querySelector(".wrapper > .content");
+
+    if (contentArea) {
+        const contentSteps = [1000, 900, 780, 640, 560, 420];
+
+        const markContentWidth = function () {
+            const style = window.getComputedStyle(contentArea);
+            const width = contentArea.clientWidth
+                - parseFloat(style.paddingLeft)
+                - parseFloat(style.paddingRight);
+
+            contentSteps.forEach(function (step) {
+                contentArea.classList.toggle("cw-" + step, width < step);
+            });
+        };
+
+        markContentWidth();
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(markContentWidth).observe(contentArea);
+        } else {
+            window.addEventListener("resize", markContentWidth);
+        }
     }
 
     document.querySelectorAll("[data-menu-toggle]").forEach(function (button) {
@@ -97,6 +318,8 @@
         }
 
         modal.dataset.popupInitialized = "true";
+
+        formatMessagePopup(modal);
 
         modal.querySelectorAll(
             "[data-validation-close], " +
@@ -214,6 +437,8 @@
         dialog.appendChild(body);
         dialog.appendChild(footer);
         overlay.appendChild(dialog);
+
+        formatMessagePopup(overlay);
 
         document.body.appendChild(overlay);
 

@@ -9,24 +9,15 @@
             <legend>General</legend>
 
             <table class="non-installment-contract-table">
-                <colgroup>
-                    <col />
-                    <col />
-                    <col />
-                    <col />
-                </colgroup>
                 <tbody>
                     <tr>
                         <td>Branch</td>
-                        <td colspan="3">
+                        <td>
                             <select asp-for="Contract.BranchCode"
                                     asp-items="Model.BranchCodeList">
                                 <option value="">-- Select Branch --</option>
                             </select>
                         </td>
-                    </tr>
-
-                    <tr>
                         <td>F.I. Code</td>
                         <td>
                             <input asp-for="Contract.FICode"
@@ -34,8 +25,6 @@
                                    readonly
                                    class="readonly-box" />
                         </td>
-                        <td></td>
-                        <td></td>
                     </tr>
 
                     <tr>
@@ -144,11 +133,11 @@
                             </select>
                         </td>
 
-                        <td>Subsidized Credit</td>
                         <td>
-                            <input asp-for="SubsidizedCreditFlag"
-                                   type="checkbox" />
+                            <input type="checkbox" asp-for="SubsidizedCreditFlag" />
+                            <label asp-for="SubsidizedCreditFlag">Subsidized Credit</label>
                         </td>
+                        <td></td>
                     </tr>
 
                     <tr>
@@ -160,11 +149,11 @@
                             </select>
                         </td>
 
-                        <td>Pre-Finance of Loan</td>
                         <td>
-                            <input asp-for="PreFinanceFlag"
-                                   type="checkbox" />
+                            <input type="checkbox" asp-for="PreFinanceFlag" />
+                            <label asp-for="PreFinanceFlag">Pre-Finance of Loan</label>
                         </td>
+                        <td></td>
                     </tr>
 
                     <tr>
@@ -208,11 +197,11 @@
                             </select>
                         </td>
 
-                        <td>Qualitative Judgement</td>
                         <td>
-                            <input asp-for="QualitativeJudgementFlag"
-                                   type="checkbox" />
+                            <input type="checkbox" asp-for="QualitativeJudgementFlag" />
+                            <label asp-for="QualitativeJudgementFlag">Qualitative Judgement</label>
                         </td>
+                        <td></td>
                     </tr>
                 </tbody>
             </table>
@@ -222,12 +211,6 @@
             <legend>Non Installment Contract</legend>
 
             <table class="non-installment-contract-table">
-                <colgroup>
-                    <col />
-                    <col />
-                    <col />
-                    <col />
-                </colgroup>
                 <tbody>
                     <tr>
                         <td class="label-hint">Sanction Limit</td>
@@ -322,11 +305,11 @@
                             </select>
                         </td>
 
-                        <td>SME</td>
                         <td>
-                            <input asp-for="SmeFlag"
-                                   type="checkbox" />
+                            <input type="checkbox" asp-for="SmeFlag" />
+                            <label asp-for="SmeFlag">SME</label>
                         </td>
+                        <td></td>
                     </tr>
                 </tbody>
             </table>
