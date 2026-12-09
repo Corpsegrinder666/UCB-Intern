@@ -283,6 +283,369 @@ textarea:disabled {
     }
 
 /* =========================================================
+   Smooth dropdowns and calendar
+   The closed field is styled here; the open list and the
+   calendar are drawn by site.js (.cd-panel). The real
+   <select> / <input type="date"> stay in the page, so
+   saving, validation and server code work exactly as before.
+   ========================================================= */
+
+.content select:not([multiple]):not([size]) {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-left: 6px;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7685' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    background-size: 12px 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+    .content select:not([multiple]):not([size]):hover:not(:focus):not(:disabled) {
+        border-color: #8d9db1;
+    }
+
+    .content select:not([multiple]):not([size]):focus {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E31B23' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    .content select:not([multiple]):not([size]):disabled {
+        cursor: not-allowed;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4bfcc' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+/* Open list and calendar */
+
+.cd-panel {
+    position: fixed;
+    z-index: 9000;
+    left: 0;
+    top: 0;
+    background: #fff;
+    border: 1px solid #dde2e9;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(16, 24, 40, .16), 0 2px 6px rgba(16, 24, 40, .06);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: #263445;
+    opacity: 0;
+    transform: translateY(-4px) scale(.98);
+    transform-origin: top center;
+    transition: opacity .14s ease, transform .14s ease;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+    .cd-panel.cd-up {
+        transform: translateY(4px) scale(.98);
+        transform-origin: bottom center;
+    }
+
+    .cd-panel.cd-open {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .cd-panel button {
+        font-family: inherit;
+        margin: 0;
+    }
+
+.cd-select-panel {
+    width: max-content;
+    max-width: min(420px, calc(100vw - 16px));
+}
+
+.cd-list {
+    position: relative;
+    max-height: 264px;
+    overflow-y: auto;
+    padding: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #c3cdd9 transparent;
+}
+
+    .cd-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .cd-list::-webkit-scrollbar-thumb {
+        background: #c3cdd9;
+        border-radius: 8px;
+        border: 2px solid #fff;
+    }
+
+.cd-group {
+    padding: 8px 10px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: #7b8794;
+}
+
+.cd-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    line-height: 1.35;
+    color: #263445;
+    cursor: pointer;
+    transition: background-color .1s ease;
+}
+
+    .cd-opt.cd-active {
+        background: #f2f5f9;
+    }
+
+    .cd-opt.cd-placeholder {
+        color: #7b8794;
+    }
+
+    .cd-opt.cd-selected {
+        background: #fdecee;
+        color: #b5141b;
+        font-weight: 600;
+    }
+
+        .cd-opt.cd-selected::after {
+            content: "";
+            flex: 0 0 14px;
+            height: 14px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E31B23' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+        }
+
+        .cd-opt.cd-selected.cd-active {
+            background: #fbdde0;
+        }
+
+    .cd-opt.cd-disabled {
+        color: #a3adb9;
+        cursor: not-allowed;
+    }
+
+/* Calendar */
+
+.cd-cal {
+    width: 296px;
+    max-width: calc(100vw - 16px);
+    padding: 12px;
+}
+
+.cd-panel.cd-mouse :focus-visible {
+    outline: none;
+}
+
+.cd-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.cd-title {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #17202a;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+    .cd-title:hover:not(:disabled) {
+        background: #f2f5f9;
+    }
+
+    .cd-title:disabled {
+        cursor: default;
+    }
+
+.cd-nav {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #51606f;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+    .cd-nav:hover:not(:disabled) {
+        background: #fdecee;
+        color: #E31B23;
+    }
+
+    .cd-nav:disabled {
+        color: #c9d0d8;
+        cursor: not-allowed;
+    }
+
+    .cd-nav svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.cd-body {
+    height: 244px;
+}
+
+.cd-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+    .cd-grid.cd-big {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 6px;
+        height: 100%;
+    }
+
+.cd-dow {
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: #7b8794;
+}
+
+.cd-day,
+.cd-cell {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #263445;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background-color .1s ease, color .1s ease;
+}
+
+.cd-day {
+    height: 34px;
+}
+
+    .cd-day:hover:not(:disabled):not(.cd-sel),
+    .cd-cell:hover:not(:disabled):not(.cd-sel) {
+        background: #f2f5f9;
+    }
+
+    .cd-day.cd-other {
+        color: #aab4c0;
+    }
+
+    .cd-day.cd-today,
+    .cd-cell.cd-today {
+        box-shadow: inset 0 0 0 1.5px #E31B23;
+        color: #b5141b;
+        font-weight: 600;
+    }
+
+    .cd-day.cd-sel,
+    .cd-cell.cd-sel {
+        background: #E31B23;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+        .cd-day.cd-sel:hover,
+        .cd-cell.cd-sel:hover {
+            background: #c8161d;
+        }
+
+    .cd-day:disabled,
+    .cd-cell:disabled {
+        color: #c9d0d8;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .cd-day:focus-visible,
+    .cd-cell:focus-visible,
+    .cd-nav:focus-visible,
+    .cd-title:focus-visible,
+    .cd-link:focus-visible {
+        outline: 2px solid rgba(227, 27, 35, .5);
+        outline-offset: 1px;
+    }
+
+.cd-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eef1f5;
+}
+
+.cd-link {
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #E31B23;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+    .cd-link:hover:not(:disabled) {
+        background: #fdecee;
+    }
+
+    .cd-link:disabled {
+        color: #c9d0d8;
+        cursor: not-allowed;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .cd-panel {
+        transition: none;
+    }
+}
+
+/* Same red focus on every page (Reports pages had the browser's black outline) */
+.content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), select, textarea):focus {
+    border-color: #E31B23;
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, .10);
+    outline: none;
+}
+
+/* Links keep their colour after they have been clicked (the browser's
+   purple "visited" colour is never used). Any link that has its own colour
+   rule keeps that colour; this only replaces the browser default blue. */
+:where(a:any-link) {
+    color: #0000ee;
+}
+
+/* =========================================================
    Shared Buttons
    ========================================================= */
 
@@ -2051,17 +2414,6 @@ button:disabled,
         padding: 0 5px;
     }
 
-    .owner-links-page > form:not([method="get"]) > .section {
-        overflow-x: auto;
-        overflow-y: hidden;
-    }
-
-        .owner-links-page > form:not([method="get"]) > .section > fieldset {
-            width: max-content;
-            min-width: 100%;
-            max-width: none;
-        }
-
     .owner-links-page .owner-search-table {
         width: 100%;
         min-width: 0;
@@ -2569,8 +2921,6 @@ button:disabled,
 /* Error list pages: container and Back link */
 
 .installment-contract-error-list-page .error-table-container {
-    width: 100%;
-    overflow-x: auto;
     margin-top: 15px;
 }
 
@@ -2786,12 +3136,16 @@ button:disabled,
     padding: 0;
 }
 
-/* Cards that hold a data table: scroll sideways when the table is wide,
-   but never clip the table's rounded corners or shadow. */
-.content fieldset:has(table th) {
+/* Data tables scroll sideways inside their own box (site.js puts every table
+   that has header cells into .table-scroll). Only the table moves; the count,
+   buttons and pagination underneath stay where they are. */
+.content :is(.table-scroll, .owner-record-table-wrapper, .error-table-container) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    padding-bottom: 12px;
+    padding: 1px 1px 8px;
 }
 
 /* =========================================================
@@ -2973,14 +3327,6 @@ button:disabled,
     .message-footer {
         padding: 10px 14px;
     }
-
-    .personal-information-page .section,
-    .institution-information-page .section,
-    .installment-contract-page .section,
-    .non-installment-contract-page .section,
-    .contract-links-page .section {
-        overflow-x: auto;
-    }
 }
 
 @media (max-width: 480px) {
@@ -3158,19 +3504,47 @@ input[type="date"] {
     font-variant-numeric: tabular-nums;
 }
 
-    input[type="date"]::-webkit-calendar-picker-indicator {
-        width: 18px;
-        height: 18px;
-        padding: 2px;
-        border-radius: 4px;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222222' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-        opacity: 1;
-        cursor: pointer;
+/* site.js shows each date as a normal text box (mm/dd/yyyy) with a calendar
+   icon and keeps the real date field hidden beside it. */
+.cd-date-source {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+
+.wrapper .content input.cd-date-input.cd-date-input.cd-date-input {
+    padding-right: 30px;
+    font-variant-numeric: tabular-nums;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7685' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px 16px;
+}
+
+    .wrapper .content input.cd-date-input.cd-date-input.cd-date-input:focus {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E31B23' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
     }
 
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            background-color: #e5e7eb;
-        }
+    .wrapper .content input.cd-date-input.cd-date-input.cd-date-input.cd-empty:not(:focus) {
+        color: #7b8794 !important;
+    }
+
+.cd-date-input::selection {
+    background: #fbd0d3;
+    color: #263445;
+}
+
+.wrapper .content input.cd-date-input.cd-date-input.cd-date-input.cd-invalid:not(:focus) {
+    border-color: #c62828;
+    background-color: #fdf3f3;
+}
 
 /* =========================================================
    Clear buttons: red

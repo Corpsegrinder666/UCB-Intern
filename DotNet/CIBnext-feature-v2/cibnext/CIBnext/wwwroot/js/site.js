@@ -1022,6 +1022,32 @@
     }
 
     /*
+     * Data tables (all pages)
+     *
+     * Every table that has header cells is placed in a .table-scroll box.
+     * When the window is narrow only the table slides sideways (scrollbar
+     * right under the table); the count, buttons and pagination below it
+     * stay in place. Owner Links already has its own box, so it is left as is.
+     */
+
+    document.querySelectorAll(".content table").forEach(function (table) {
+        if (
+            !table.querySelector("th") ||
+            table.parentElement.closest("table") ||
+            table.closest(
+                ".table-scroll, .owner-record-table-wrapper, .error-table-container"
+            )
+        ) {
+            return;
+        }
+
+        const box = document.createElement("div");
+        box.className = "table-scroll";
+        table.parentNode.insertBefore(box, table);
+        box.appendChild(table);
+    });
+
+    /*
      * Date fields (all pages)
      *
      * An unset date arrives from the server as 0001-01-01 (the minimum date),
@@ -1125,3 +1151,996 @@
     }
 
 });
+
+/*
+ * Smooth dropdowns and calendar (all pages)
+ *
+ * The real <select> and <input type="date"> stay in the page and stay the
+ * source of truth (saving, validation and server code are untouched). When a
+ * dropdown or the calendar icon is clicked, a styled list / calendar opens
+ * instead of the browser's plain one. Choosing a value sets the real field
+ * and fires the normal "input" and "change" events.
+ *
+ * Date fields: the browser's date field selects a whole month / day / year
+ * at a time. Here each date field is shown as an ordinary text box
+ * (mm/dd/yyyy) with a normal cursor: click anywhere, type, delete one
+ * character, select everything and delete. The real date field stays hidden
+ * in the page and always holds the yyyy-mm-dd value that is saved.
+ *
+ * Keyboard: Space, Alt+Down or F4 opens; arrows, Home/End, typing, Enter and
+ * Escape work in the list. In the calendar: arrows move by day or week,
+ * PageUp/PageDown by month (Shift = year), Enter picks, Escape closes.
+ * Touch screens keep the browser's own pickers.
+ */
+(function () {
+    "use strict";
+
+    var MONTHS = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    var DOW = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+    var ICON_ZONE = 30; // px from the right edge of a date field
+    var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    var current = null; // the open panel
+
+    function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) { node.className = cls; }
+        if (text != null) { node.textContent = text; }
+        return node;
+    }
+
+    function canSelect(select) {
+        return select && select.tagName === "SELECT" && !coarse &&
+            !select.multiple && !(select.size > 1) && !select.disabled &&
+            !select.hasAttribute("data-native-select");
+    }
+
+    function canPick(proxy) {
+        return proxy && proxy.classList && proxy.classList.contains("cd-date-input") &&
+            !proxy.disabled && !proxy.readOnly;
+    }
+
+    /* ---------- shared open / close / position ---------- */
+
+    function closeCurrent(returnFocus) {
+        if (!current) { return; }
+
+        var c = current;
+        current = null;
+
+        c.anchor.removeAttribute("aria-expanded");
+        c.panel.classList.remove("cd-open");
+
+        window.setTimeout(function () {
+            if (c.panel.parentNode) { c.panel.parentNode.removeChild(c.panel); }
+        }, 170);
+
+        if (returnFocus) { c.anchor.focus(); }
+    }
+
+    function place(c) {
+        var r = c.anchor.getBoundingClientRect();
+        var vw = document.documentElement.clientWidth;
+        var vh = window.innerHeight;
+        var p = c.panel;
+
+        if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) {
+            closeCurrent(false);
+            return;
+        }
+
+        if (c.list) {
+            p.style.minWidth = r.width + "px";
+            c.list.style.maxHeight = "";
+        }
+
+        p.style.left = "0px";
+        p.style.top = "0px";
+
+        var pw = p.offsetWidth;
+        var ph = p.offsetHeight;
+        var gap = 4;
+        var below = vh - r.bottom - gap - 8;
+        var above = r.top - gap - 8;
+        var up = ph > below && above > below;
+
+        if (c.list) {
+            var chrome = ph - c.list.offsetHeight;
+            var space = (up ? above : below) - chrome;
+            c.list.style.maxHeight = Math.max(120, Math.min(264, space)) + "px";
+            ph = p.offsetHeight;
+        }
+
+        p.style.left = Math.min(Math.max(8, r.left), Math.max(8, vw - pw - 8)) + "px";
+        p.style.top = Math.max(8, up ? r.top - gap - ph : r.bottom + gap) + "px";
+        p.classList.toggle("cd-up", up);
+    }
+
+    function show(c) {
+        current = c;
+        c.anchor.setAttribute("aria-expanded", "true");
+        document.body.appendChild(c.panel);
+        // keep focus where it is when the panel is clicked
+        c.panel.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        place(c);
+        window.requestAnimationFrame(function () { c.panel.classList.add("cd-open"); });
+    }
+
+    /* ---------- dropdown list ---------- */
+
+    function openSelect(select) {
+        closeCurrent(false);
+
+        var panel = el("div", "cd-panel cd-select-panel");
+        panel.setAttribute("role", "listbox");
+
+        var list = el("div", "cd-list");
+        panel.appendChild(list);
+
+        var items = [];
+        var c = { kind: "select", anchor: select, panel: panel, list: list, items: items, active: -1, typed: "", typedAt: 0 };
+
+        function setActive(index, scroll) {
+            if (c.active >= 0 && items[c.active]) {
+                items[c.active].node.classList.remove("cd-active");
+            }
+            c.active = index;
+            if (index < 0 || !items[index]) { return; }
+            var node = items[index].node;
+            node.classList.add("cd-active");
+            if (scroll) {
+                if (node.offsetTop < list.scrollTop + 5) {
+                    list.scrollTop = node.offsetTop - 5;
+                } else if (node.offsetTop + node.offsetHeight > list.scrollTop + list.clientHeight - 5) {
+                    list.scrollTop = node.offsetTop + node.offsetHeight - list.clientHeight + 5;
+                }
+            }
+        }
+
+        function addOption(opt) {
+            var node = el("div", "cd-opt");
+            node.setAttribute("role", "option");
+            node.appendChild(el("span", "", opt.text === "" ? " " : opt.text));
+
+            if (opt.value === "") { node.classList.add("cd-placeholder"); }
+            if (opt.disabled) { node.classList.add("cd-disabled"); }
+            if (opt.selected) {
+                node.classList.add("cd-selected");
+                node.setAttribute("aria-selected", "true");
+            }
+
+            var index = items.length;
+            items.push({ opt: opt, node: node });
+
+            node.addEventListener("mousemove", function () {
+                if (!opt.disabled && c.active !== index) { setActive(index, false); }
+            });
+            node.addEventListener("click", function () { choose(index); });
+            list.appendChild(node);
+        }
+
+        Array.prototype.forEach.call(select.children, function (child) {
+            if (child.tagName === "OPTGROUP") {
+                list.appendChild(el("div", "cd-group", child.label));
+                Array.prototype.forEach.call(child.children, function (o) {
+                    if (o.tagName === "OPTION") { addOption(o); }
+                });
+            } else if (child.tagName === "OPTION") {
+                addOption(child);
+            }
+        });
+
+        c.setActive = setActive;
+
+        function choose(index) {
+            var item = items[index];
+            if (!item || item.opt.disabled) { return; }
+
+            var changed = select.selectedIndex !== item.opt.index;
+            select.selectedIndex = item.opt.index;
+
+            if (changed) {
+                select.dispatchEvent(new Event("input", { bubbles: true }));
+                select.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            closeCurrent(true);
+        }
+
+        c.choose = choose;
+
+        show(c);
+
+        var start = -1;
+        items.forEach(function (item, i) { if (item.opt.selected) { start = i; } });
+        if (start < 0) { start = nextEnabled(c, -1, 1); }
+        setActive(start, false);
+
+        if (start >= 0) {
+            var n = items[start].node;
+            list.scrollTop = Math.max(0, n.offsetTop - (list.clientHeight - n.offsetHeight) / 2);
+        }
+    }
+
+    function nextEnabled(c, from, step) {
+        var i = from + step;
+        while (i >= 0 && i < c.items.length) {
+            if (!c.items[i].opt.disabled) { return i; }
+            i += step;
+        }
+        return -1;
+    }
+
+    function selectKey(e, c) {
+        var key = e.key;
+        var i;
+
+        if (key === "ArrowDown" || key === "ArrowUp") {
+            i = nextEnabled(c, c.active, key === "ArrowDown" ? 1 : -1);
+            if (i >= 0) { c.setActive(i, true); }
+            e.preventDefault();
+        } else if (key === "Home" || key === "End") {
+            i = key === "Home" ? nextEnabled(c, -1, 1) : nextEnabled(c, c.items.length, -1);
+            if (i >= 0) { c.setActive(i, true); }
+            e.preventDefault();
+        } else if (key === "PageDown" || key === "PageUp") {
+            var step = key === "PageDown" ? 1 : -1;
+            i = c.active;
+            for (var k = 0; k < 8; k++) {
+                var nx = nextEnabled(c, i, step);
+                if (nx < 0) { break; }
+                i = nx;
+            }
+            if (i >= 0) { c.setActive(i, true); }
+            e.preventDefault();
+        } else if (key === "Enter" || (key === " " && !c.typed)) {
+            if (c.active >= 0) { c.choose(c.active); }
+            e.preventDefault();
+        } else if (key === "Tab") {
+            closeCurrent(false);
+        } else if (key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            var now = Date.now();
+            c.typed = (now - c.typedAt > 700 ? "" : c.typed) + key.toLowerCase();
+            c.typedAt = now;
+            window.setTimeout(function () { if (Date.now() - c.typedAt >= 700) { c.typed = ""; } }, 750);
+
+            var total = c.items.length;
+            for (var n = 1; n <= total; n++) {
+                var idx = (c.active + (c.typed.length > 1 ? 0 : n) + total + (c.typed.length > 1 ? n - 1 : 0)) % total;
+                var item = c.items[idx];
+                if (!item.opt.disabled && item.opt.text.trim().toLowerCase().indexOf(c.typed) === 0) {
+                    c.setActive(idx, true);
+                    break;
+                }
+            }
+            e.preventDefault();
+        }
+    }
+
+    /* ---------- calendar ---------- */
+
+    function pad(n, len) { var s = String(n); while (s.length < len) { s = "0" + s; } return s; }
+    function leap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+    function dim(y, m) { return [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m]; }
+    function utc(y, m, d) { var dt = new Date(0); dt.setUTCFullYear(y, m, d); return dt; }
+    function dow(y, m, d) { return utc(y, m, d).getUTCDay(); }
+    function cmp(a, b) { return (a.y - b.y) || (a.m - b.m) || (a.d - b.d); }
+    function same(a, b) { return !!a && !!b && cmp(a, b) === 0; }
+    function toISO(o) { return pad(o.y, 4) + "-" + pad(o.m + 1, 2) + "-" + pad(o.d, 2); }
+
+    function parseISO(text) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || "");
+        if (!m) { return null; }
+        var o = { y: +m[1], m: +m[2] - 1, d: +m[3] };
+        return o.y >= 1 && o.m >= 0 && o.m < 12 && o.d >= 1 && o.d <= dim(o.y, o.m) ? o : null;
+    }
+
+    function todayObj() {
+        var n = new Date();
+        return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() };
+    }
+
+    function addDays(o, n) {
+        var dt = utc(o.y, o.m, o.d + n);
+        return { y: dt.getUTCFullYear(), m: dt.getUTCMonth(), d: dt.getUTCDate() };
+    }
+
+    function addMonths(o, n) {
+        var total = o.y * 12 + o.m + n;
+        var y = Math.floor(total / 12);
+        var m = total - y * 12;
+        return { y: y, m: m, d: Math.min(o.d, dim(y, m)) };
+    }
+
+    var ARROW_L = "M15 6l-6 6 6 6";
+    var ARROW_R = "M9 6l6 6-6 6";
+
+    function navButton(path, label, disabled, onClick) {
+        var b = el("button", "cd-nav");
+        b.type = "button";
+        b.setAttribute("aria-label", label);
+        b.disabled = !!disabled;
+        b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+        b.addEventListener("click", onClick);
+        return b;
+    }
+
+    function openCalendar(input, proxy, byMouse) {
+        closeCurrent(false);
+
+        var tdy = todayObj();
+        var sel = parseISO(input.value);
+        var min = parseISO(input.min);
+        var max = parseISO(input.max);
+
+        function inRange(o) {
+            return o.y >= 1 && o.y <= 9999 &&
+                (!min || cmp(o, min) >= 0) && (!max || cmp(o, max) <= 0);
+        }
+
+        function clampTo(o) {
+            if (min && cmp(o, min) < 0) { return min; }
+            if (max && cmp(o, max) > 0) { return max; }
+            return o;
+        }
+
+        var start = clampTo(sel || tdy);
+        var st = { view: "days", y: start.y, m: start.m, focus: start };
+
+        var panel = el("div", "cd-panel cd-cal");
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", "Choose date");
+
+        var c = { kind: "date", anchor: proxy, panel: panel };
+
+        if (byMouse) { panel.classList.add("cd-mouse"); }
+
+        function setValue(text) {
+            if (input.value !== text) {
+                input.value = text;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            proxy._cdSync();
+        }
+
+        function pick(o) {
+            if (!inRange(o)) { return; }
+            setValue(toISO(o));
+            closeCurrent(true);
+        }
+
+        function render(focusDay) {
+            panel.textContent = "";
+
+            var head = el("div", "cd-head");
+            var body = el("div", "cd-body");
+            var title;
+
+            if (st.view === "days") {
+                var prevLast = addDays({ y: st.y, m: st.m, d: 1 }, -1);
+                var nextFirst = addDays({ y: st.y, m: st.m, d: dim(st.y, st.m) }, 1);
+
+                head.appendChild(navButton(ARROW_L, "Previous month",
+                    st.y === 1 && st.m === 0 || (min && cmp(prevLast, min) < 0),
+                    function () { var t = addMonths({ y: st.y, m: st.m, d: 1 }, -1); st.y = t.y; st.m = t.m; render(); }));
+
+                title = el("button", "cd-title", MONTHS[st.m] + " " + st.y);
+                title.type = "button";
+                title.addEventListener("click", function () { st.view = "months"; render(); });
+                head.appendChild(title);
+
+                head.appendChild(navButton(ARROW_R, "Next month",
+                    st.y === 9999 && st.m === 11 || (max && cmp(nextFirst, max) > 0),
+                    function () { var t = addMonths({ y: st.y, m: st.m, d: 1 }, 1); st.y = t.y; st.m = t.m; render(); }));
+
+                var grid = el("div", "cd-grid");
+                DOW.forEach(function (name) { grid.appendChild(el("div", "cd-dow", name)); });
+
+                var first = { y: st.y, m: st.m, d: 1 };
+                var cell = addDays(first, -dow(st.y, st.m, 1));
+
+                for (var i = 0; i < 42; i++) {
+                    (function (date) {
+                        var b = el("button", "cd-day", String(date.d));
+                        b.type = "button";
+                        b.tabIndex = same(date, st.focus) ? 0 : -1;
+                        b.setAttribute("aria-label", MONTHS[date.m] + " " + date.d + ", " + date.y);
+                        if (date.m !== st.m) { b.classList.add("cd-other"); }
+                        if (same(date, tdy)) { b.classList.add("cd-today"); }
+                        if (same(date, sel)) { b.classList.add("cd-sel"); b.setAttribute("aria-pressed", "true"); }
+                        if (!inRange(date)) { b.disabled = true; }
+                        b.addEventListener("click", function () { pick(date); });
+                        grid.appendChild(b);
+                    })(cell);
+                    cell = addDays(cell, 1);
+                }
+
+                body.appendChild(grid);
+            } else if (st.view === "months") {
+                head.appendChild(navButton(ARROW_L, "Previous year", st.y <= 1,
+                    function () { st.y--; render(); }));
+
+                title = el("button", "cd-title", String(st.y));
+                title.type = "button";
+                title.addEventListener("click", function () { st.view = "years"; render(); });
+                head.appendChild(title);
+
+                head.appendChild(navButton(ARROW_R, "Next year", st.y >= 9999,
+                    function () { st.y++; render(); }));
+
+                var mg = el("div", "cd-grid cd-big");
+                MONTHS.forEach(function (name, mi) {
+                    var b = el("button", "cd-cell", name.slice(0, 3));
+                    b.type = "button";
+                    if (tdy.y === st.y && tdy.m === mi) { b.classList.add("cd-today"); }
+                    if (sel && sel.y === st.y && sel.m === mi) { b.classList.add("cd-sel"); }
+                    var firstOf = { y: st.y, m: mi, d: 1 };
+                    var lastOf = { y: st.y, m: mi, d: dim(st.y, mi) };
+                    if ((min && cmp(lastOf, min) < 0) || (max && cmp(firstOf, max) > 0)) { b.disabled = true; }
+                    b.addEventListener("click", function () {
+                        st.m = mi;
+                        st.focus = clampTo({ y: st.y, m: mi, d: Math.min(st.focus.d, dim(st.y, mi)) });
+                        st.view = "days";
+                        render(true);
+                    });
+                    mg.appendChild(b);
+                });
+                body.appendChild(mg);
+            } else {
+                var from = Math.floor((st.y - 1) / 12) * 12 + 1;
+
+                head.appendChild(navButton(ARROW_L, "Previous years", from <= 1,
+                    function () { st.y = Math.max(1, st.y - 12); render(); }));
+
+                title = el("button", "cd-title", from + " – " + Math.min(9999, from + 11));
+                title.type = "button";
+                title.disabled = true;
+                head.appendChild(title);
+
+                head.appendChild(navButton(ARROW_R, "Next years", from + 12 > 9999,
+                    function () { st.y = Math.min(9999, st.y + 12); render(); }));
+
+                var yg = el("div", "cd-grid cd-big");
+                for (var y = from; y < from + 12; y++) {
+                    (function (year) {
+                        var b = el("button", "cd-cell", String(year));
+                        b.type = "button";
+                        if (year > 9999) { b.disabled = true; }
+                        if (tdy.y === year) { b.classList.add("cd-today"); }
+                        if (sel && sel.y === year) { b.classList.add("cd-sel"); }
+                        if ((min && year < min.y) || (max && year > max.y)) { b.disabled = true; }
+                        b.addEventListener("click", function () { st.y = year; st.view = "months"; render(); });
+                        yg.appendChild(b);
+                    })(y);
+                }
+                body.appendChild(yg);
+            }
+
+            var foot = el("div", "cd-foot");
+            var todayBtn = el("button", "cd-link", "Today");
+            todayBtn.type = "button";
+            todayBtn.disabled = !inRange(tdy);
+            todayBtn.addEventListener("click", function () { pick(tdy); });
+            var clearBtn = el("button", "cd-link", "Clear");
+            clearBtn.type = "button";
+            clearBtn.addEventListener("click", function () { setValue(""); closeCurrent(true); });
+            foot.appendChild(todayBtn);
+            foot.appendChild(clearBtn);
+
+            panel.appendChild(head);
+            panel.appendChild(body);
+            panel.appendChild(foot);
+
+            if (focusDay) {
+                var target = panel.querySelector(".cd-day[tabindex=\"0\"]") || panel.querySelector(".cd-cell:not(:disabled)");
+                if (target) { target.focus(); }
+            }
+        }
+
+        panel.addEventListener("keydown", function (e) {
+            panel.classList.remove("cd-mouse");
+            if (st.view !== "days" || !e.target.classList || !e.target.classList.contains("cd-day")) { return; }
+
+            var f = st.focus;
+            var n;
+
+            switch (e.key) {
+                case "ArrowLeft": n = addDays(f, -1); break;
+                case "ArrowRight": n = addDays(f, 1); break;
+                case "ArrowUp": n = addDays(f, -7); break;
+                case "ArrowDown": n = addDays(f, 7); break;
+                case "Home": n = addDays(f, -dow(f.y, f.m, f.d)); break;
+                case "End": n = addDays(f, 6 - dow(f.y, f.m, f.d)); break;
+                case "PageUp": n = addMonths(f, e.shiftKey ? -12 : -1); break;
+                case "PageDown": n = addMonths(f, e.shiftKey ? 12 : 1); break;
+                default: return;
+            }
+
+            e.preventDefault();
+
+            if (n.y < 1 || n.y > 9999) { return; }
+            n = clampTo(n);
+            st.focus = n;
+            st.y = n.y;
+            st.m = n.m;
+            render(true);
+        });
+
+        // leaving the calendar with Tab closes it
+        panel.addEventListener("focusout", function (e) {
+            if (current === c && e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== proxy) {
+                closeCurrent(false);
+            }
+        });
+
+        render(false);
+        show(c);
+        render(true);
+    }
+
+    /* ---------- date text box ---------- */
+
+    function isoToText(value) {
+        var o = parseISO(value);
+        return o ? pad(o.m + 1, 2) + "/" + pad(o.d, 2) + "/" + pad(o.y, 4) : "";
+    }
+
+    function enhanceDate(input) {
+        if (input._cdProxy || coarse || input.hasAttribute("data-native-date")) { return; }
+
+        var PH = ["mm", "dd", "yyyy"];
+        var MAX = [2, 2, 4];
+        var segs = ["", "", ""]; // the digits typed in month, day and year
+
+        var proxy = document.createElement("input");
+        proxy.type = "text";
+        proxy.className = (input.className ? input.className + " " : "") + "cd-date-input";
+        proxy.autocomplete = "off";
+        proxy.inputMode = "numeric";
+        proxy.spellcheck = false;
+        proxy.readOnly = input.readOnly;
+        proxy.disabled = input.disabled;
+        if (input.title) { proxy.title = input.title; }
+        proxy.setAttribute("aria-label", input.getAttribute("aria-label") || "Date (mm/dd/yyyy)");
+        proxy._cdSource = input;
+
+        input._cdProxy = proxy;
+        input.classList.add("cd-date-source");
+        input.tabIndex = -1;
+        input.setAttribute("aria-hidden", "true");
+        input.parentNode.insertBefore(proxy, input);
+
+        // a label or script that focuses the real field lands in the text box
+        input.addEventListener("focus", function () { proxy.focus(); });
+
+        /* the text is always  mm/dd/yyyy  with typed parts replacing their placeholder */
+
+        function segText(i) { return segs[i] || PH[i]; }
+        function build() { return segText(0) + "/" + segText(1) + "/" + segText(2); }
+
+        function segStart(i) {
+            var s = 0;
+            for (var k = 0; k < i; k++) { s += segText(k).length + 1; }
+            return s;
+        }
+
+        function segAt(pos) {
+            var end0 = segText(0).length;
+            var end1 = end0 + 1 + segText(1).length;
+            return pos <= end0 ? 0 : (pos <= end1 ? 1 : 2);
+        }
+
+        // where the cursor is inside a part; it may sit between the letters of mm / dd / yyyy
+        function offAt(i, pos) {
+            return Math.max(0, Math.min(pos - segStart(i), segText(i).length));
+        }
+
+        // position among the typed digits (an empty part has none)
+        function dataOff(i, off) {
+            return Math.min(off, segs[i].length);
+        }
+
+        // a single digit month / day gets its leading zero once the cursor leaves it
+        function padOthers(keep) {
+            for (var k = 0; k < 2; k++) {
+                if (k !== keep && segs[k].length === 1) {
+                    segs[k] = segs[k] === "0" ? "" : "0" + segs[k];
+                }
+            }
+        }
+
+        function currentISO() {
+            if (!segs[0] || !segs[1] || segs[2].length !== 4) { return ""; }
+            var o = { y: +segs[2], m: +segs[0] - 1, d: +segs[1] };
+            if (o.y < 1 || o.m < 0 || o.m > 11 || o.d < 1 || o.d > dim(o.y, o.m)) { return ""; }
+            var min = parseISO(input.min);
+            var max = parseISO(input.max);
+            if ((min && cmp(o, min) < 0) || (max && cmp(o, max) > 0)) { return ""; }
+            return toISO(o);
+        }
+
+        function toSource() {
+            var iso = currentISO();
+            if (input.value !== iso) {
+                input.value = iso;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+        }
+
+        function render(i, off) {
+            padOthers(i);
+            proxy.value = build();
+            proxy.classList.toggle("cd-empty", !segs[0] && !segs[1] && !segs[2]);
+            if (i != null && document.activeElement === proxy) {
+                var p = segStart(i) + Math.min(off, segText(i).length);
+                proxy.setSelectionRange(p, p);
+            }
+            toSource();
+        }
+
+        function loadISO(value) {
+            var o = parseISO(value);
+            segs = o ? [pad(o.m + 1, 2), pad(o.d, 2), pad(o.y, 4)] : ["", "", ""];
+        }
+
+        function fromSource() {
+            loadISO(input.value);
+            proxy.value = build();
+            proxy.classList.toggle("cd-empty", !segs[0] && !segs[1] && !segs[2]);
+            proxy.classList.remove("cd-invalid");
+        }
+
+        // pasted / autofilled text: 12/25/2020, 2020-12-25 or just digits
+        function loadText(text) {
+            var t = String(text).trim();
+            var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+
+            if (m) {
+                segs = [m[2].slice(0, 2), m[3].slice(0, 2), m[1]];
+                return;
+            }
+
+            m = /^(\d{0,2}|mm)\D(\d{0,2}|dd)\D(\d{0,4}|yyyy)$/.exec(t);
+
+            if (m) {
+                segs = [m[1].replace(/\D/g, ""), m[2].replace(/\D/g, ""), m[3].replace(/\D/g, "")];
+                return;
+            }
+
+            var d = t.replace(/\D/g, "");
+            segs = [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)];
+        }
+
+        /* editing, one part at a time */
+
+        function typeDigit(ch, i, off) {
+            for (; ;) {
+                var cur = segs[i];
+                var next;
+
+                if (cur.length >= MAX[i]) {
+                    next = ch; // a full part starts over
+                    off = 0;
+                } else {
+                    next = cur.slice(0, off) + ch + cur.slice(off);
+                }
+
+                // a digit that cannot belong to this part moves on to the next one
+                if (i < 2 && next.length === 2 && cur.length === 1 &&
+                    +next > (i === 0 ? 12 : 31)) {
+                    i++;
+                    off = 0;
+                    continue;
+                }
+
+                if (i < 2 && next === "00") { return; }
+
+                segs[i] = next;
+                off++;
+
+                var done = next.length >= MAX[i] ||
+                    (i === 0 && next.length === 1 && +next >= 2) ||
+                    (i === 1 && next.length === 1 && +next >= 4);
+
+                if (done && off === next.length && i < 2) {
+                    render(i + 1, 0); // render adds the leading zero to a single digit
+                } else {
+                    render(i, off);
+                }
+                return;
+            }
+        }
+
+        function backspace(i, off) {
+            while (i >= 0) {
+                if (off > 0) {
+                    segs[i] = segs[i].slice(0, off - 1) + segs[i].slice(off);
+                    render(i, off - 1);
+                    return;
+                }
+                i--;
+                if (i >= 0) { off = segs[i].length; }
+            }
+            render(0, 0);
+        }
+
+        // removes the typed digits that lie inside a selection
+        function clearRange(a, z) {
+            var first = null;
+
+            for (var i = 0; i < 3; i++) {
+                var s = segStart(i);
+                var len = segs[i].length;
+                var from = Math.max(a, s) - s;
+                var to = Math.min(z, s + len) - s;
+
+                if (len && to > from) {
+                    segs[i] = segs[i].slice(0, from) + segs[i].slice(to);
+                    if (first === null) { first = { i: i, off: from }; }
+                }
+            }
+
+            return first || { i: segAt(a), off: offAt(segAt(a), a) };
+        }
+
+        function step(i, dir) {
+            var n = segs[i] ? +segs[i] : null;
+            var yr = segs[2].length === 4 ? +segs[2] : 2000;
+            var mo = segs[0] ? Math.min(12, Math.max(1, +segs[0])) - 1 : 0;
+
+            if (i === 0) {
+                n = n === null ? (dir > 0 ? 1 : 12) : ((n - 1 + dir + 12) % 12) + 1;
+                segs[0] = pad(n, 2);
+            } else if (i === 1) {
+                var days = dim(yr, mo);
+                n = n === null ? (dir > 0 ? 1 : days) : ((n - 1 + dir + days) % days) + 1;
+                segs[1] = pad(n, 2);
+            } else {
+                n = n === null ? new Date().getFullYear() : n + dir;
+                segs[2] = pad(Math.min(9999, Math.max(1, n)), 4);
+            }
+
+            render(i, segs[i].length);
+        }
+
+        proxy.addEventListener("keydown", function (e) {
+            if (proxy.readOnly || e.ctrlKey || e.metaKey || e.altKey) { return; }
+
+            var a = proxy.selectionStart;
+            var z = proxy.selectionEnd;
+            var range = a !== z;
+            var i = segAt(a);
+            var off = offAt(i, a);
+            var key = e.key;
+            var c;
+
+            if (/^\d$/.test(key)) {
+                e.preventDefault();
+                if (range) { c = clearRange(a, z); i = c.i; off = c.off; }
+                typeDigit(key, i, dataOff(i, off));
+                return;
+            }
+
+            switch (key) {
+                case "Backspace":
+                    e.preventDefault();
+                    if (range) { c = clearRange(a, z); render(c.i, c.off); } else { backspace(i, dataOff(i, off)); }
+                    break;
+
+                case "Delete":
+                    e.preventDefault();
+                    if (range) {
+                        c = clearRange(a, z);
+                        render(c.i, c.off);
+                    } else {
+                        segs[i] = "";
+                        render(i, 0);
+                    }
+                    break;
+
+                case "ArrowLeft":
+                    if (e.shiftKey) { return; }
+                    e.preventDefault();
+                    if (range) { render(segAt(a), offAt(segAt(a), a)); }
+                    else if (off > 0) { render(i, off - 1); }
+                    else if (i > 0) { render(i - 1, segText(i - 1).length); }
+                    break;
+
+                case "ArrowRight":
+                    if (e.shiftKey) { return; }
+                    e.preventDefault();
+                    if (range) { render(segAt(z), offAt(segAt(z), z)); }
+                    else if (off < segText(i).length) { render(i, off + 1); }
+                    else if (i < 2) { render(i + 1, 0); }
+                    break;
+
+                case "Home":
+                    if (e.shiftKey) { return; }
+                    e.preventDefault();
+                    render(0, 0);
+                    break;
+
+                case "End":
+                    if (e.shiftKey) { return; }
+                    e.preventDefault();
+                    render(2, segText(2).length);
+                    break;
+
+                case "ArrowUp":
+                case "ArrowDown":
+                    e.preventDefault();
+                    step(i, key === "ArrowUp" ? 1 : -1);
+                    break;
+
+                case "/":
+                case "-":
+                case ".":
+                    e.preventDefault();
+                    if (i < 2) { render(i + 1, 0); }
+                    break;
+
+                case "Tab":
+                    // Tab walks month, day and year, then leaves the field
+                    if (!e.shiftKey && i < 2) { e.preventDefault(); render(i + 1, segs[i + 1].length); }
+                    else if (e.shiftKey && i > 0) { e.preventDefault(); render(i - 1, segs[i - 1].length); }
+                    break;
+
+                default:
+                    if (key.length === 1) { e.preventDefault(); } // no letters
+            }
+        });
+
+        // cut / autofill / drag-and-drop: read whatever text arrived
+        proxy.addEventListener("input", function () {
+            loadText(proxy.value);
+            render(2, segs[2].length);
+        });
+
+        proxy.addEventListener("paste", function (e) {
+            e.preventDefault();
+            loadText((e.clipboardData || window.clipboardData).getData("text"));
+            render(2, segs[2].length);
+        });
+
+        // a click puts the cursor exactly where it was clicked, even between the
+        // letters of mm / dd / yyyy (nothing is highlighted); other parts get tidied
+        proxy.addEventListener("mouseup", function () {
+            if (proxy.selectionStart !== proxy.selectionEnd) { return; }
+            var i = segAt(proxy.selectionStart);
+            var off = offAt(i, proxy.selectionStart);
+            var before = build();
+            padOthers(i);
+            if (build() !== before) { render(i, off); }
+        });
+
+        proxy.addEventListener("focus", function () {
+            proxy.classList.remove("cd-invalid");
+            if (!proxy._cdMouse) { proxy.setSelectionRange(0, 0); }
+        });
+
+        proxy.addEventListener("mousedown", function () {
+            proxy._cdMouse = true;
+            window.setTimeout(function () { proxy._cdMouse = false; }, 0);
+        });
+
+        proxy.addEventListener("blur", function () {
+            padOthers(-1);
+            proxy.value = build();
+            var iso = currentISO();
+
+            if (iso) {
+                fromSource();
+                loadISO(iso);
+                proxy.value = build();
+                proxy.classList.remove("cd-invalid");
+                proxy.title = input.title || "";
+            } else if ((segs[0] || segs[1] || segs[2]) && !(current && current.anchor === proxy)) {
+                proxy.classList.add("cd-invalid");
+                proxy.title = "Enter a valid date (mm/dd/yyyy)";
+            } else {
+                proxy.classList.remove("cd-invalid");
+                proxy.title = input.title || "";
+            }
+        });
+
+        proxy._cdSync = fromSource;
+        fromSource();
+    }
+
+    function enhanceDates() {
+        document.querySelectorAll('input[type="date"]').forEach(enhanceDate);
+    }
+
+    function syncDates() {
+        document.querySelectorAll("input.cd-date-source").forEach(function (input) {
+            if (input._cdProxy) { input._cdProxy._cdSync(); }
+        });
+    }
+
+    // runs after the page's own start-up code (which empties 0001-01-01 dates)
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", enhanceDates);
+    } else {
+        enhanceDates();
+    }
+
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { syncDates(); } });
+    document.addEventListener("reset", function () { window.setTimeout(syncDates, 0); });
+
+    /* ---------- events ---------- */
+
+    document.addEventListener("mousedown", function (e) {
+        if (e.button !== 0) { return; }
+
+        var t = e.target;
+
+        if (current && !current.panel.contains(t) && t !== current.anchor) {
+            closeCurrent(false);
+        }
+
+        var select = t.closest ? t.closest("select") : null;
+
+        if (canSelect(select)) {
+            e.preventDefault();
+            select.focus();
+            if (current && current.anchor === select) { closeCurrent(false); } else { openSelect(select); }
+            return;
+        }
+
+        if (canPick(t)) {
+            var r = t.getBoundingClientRect();
+            if (e.clientX >= r.right - ICON_ZONE) {
+                e.preventDefault();
+                t.focus();
+                if (current && current.anchor === t) { closeCurrent(false); } else { openCalendar(t._cdSource, t, true); }
+            }
+        }
+    }, true);
+
+    document.addEventListener("mousemove", function (e) {
+        var t = e.target;
+        if (t && t.classList && t.classList.contains("cd-date-input")) {
+            var r = t.getBoundingClientRect();
+            t.style.cursor = canPick(t) && e.clientX >= r.right - ICON_ZONE ? "pointer" : "";
+        }
+    }, true);
+
+    document.addEventListener("keydown", function (e) {
+        if (current) {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                closeCurrent(true);
+            } else if (current.kind === "select") {
+                selectKey(e, current);
+                if (e.defaultPrevented) { e.stopPropagation(); }
+            }
+            return;
+        }
+
+        var t = e.target;
+        if (!t) { return; }
+
+        if (t.tagName === "SELECT" && canSelect(t)) {
+            if (e.key === " " || e.key === "F4" || (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp"))) {
+                e.preventDefault();
+                openSelect(t);
+            }
+        } else if (canPick(t)) {
+            if (e.key === "F4" || (e.altKey && e.key === "ArrowDown")) {
+                e.preventDefault();
+                openCalendar(t._cdSource, t, false);
+            }
+        }
+    }, true);
+
+    window.addEventListener("scroll", function (e) {
+        if (current && !current.panel.contains(e.target)) {
+            window.requestAnimationFrame(function () { if (current) { place(current); } });
+        }
+    }, true);
+
+    window.addEventListener("resize", function () { closeCurrent(false); });
+    window.addEventListener("blur", function () { closeCurrent(false); });
+})();
