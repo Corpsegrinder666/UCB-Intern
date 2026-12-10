@@ -103,7 +103,7 @@
                 <legend>Add Owner Link Information</legend>
 
                 <div class="form-row">
-                    <label>Branch Name</label>
+                    <label>Branch Name:</label>
                     <select asp-for="AddLink.CibBranchCode"
                             asp-items="Model.BranchNameList">
                         <option value="">--Select Branch Name--</option>
@@ -111,12 +111,12 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">F.I. Subject Code of Institution</label>
+                    <label class="label-hint">F.I. Subject Code of Institution:</label>
                     <input asp-for="AddLink.InstitutionFiSubjectCode" />
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">Role</label>
+                    <label class="label-hint">Role:</label>
                     <select asp-for="AddLink.Role"
                             asp-items="Model.RoleList">
                         <option value="">--Select--</option>
@@ -124,7 +124,7 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">F.I. Subject Code of Owner</label>
+                    <label class="label-hint">F.I. Subject Code of Owner:</label>
                     <input asp-for="AddLink.OwnerFiSubjectCode" />
                 </div>
 

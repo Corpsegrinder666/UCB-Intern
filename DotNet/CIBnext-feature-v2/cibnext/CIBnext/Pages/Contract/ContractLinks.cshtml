@@ -110,7 +110,7 @@
                 }
 
                 <div class="form-row">
-                    <label class="label-hint">Branch</label>
+                    <label class="label-hint">Branch:</label>
                     <select asp-for="AddLink.BranchCode"
                             asp-items="Model.BranchNameList">
                         <option value="">--Select--</option>
@@ -126,7 +126,7 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">F.I. Contract Code</label>
+                    <label class="label-hint">F.I. Contract Code:</label>
 
                     @if (Model.IsEdit)
                     {
@@ -141,14 +141,14 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">F.I. Primary Code</label>
+                    <label class="label-hint">F.I. Primary Code:</label>
                     <input asp-for="AddLink.FIPrimaryCode"
                            id="fiPrimaryCode"
                            readonly />
                 </div>
 
                 <div class="form-row">
-                    <label class="label-hint">F.I. Secondary Code</label>
+                    <label class="label-hint">F.I. Secondary Code:</label>
 
                     @if (Model.IsEdit)
                     {
@@ -160,16 +160,18 @@
                     }
                 </div>
 
-                <button type="submit" class="btn-small">
-                    @(Model.IsEdit ? "Update" : "Save")
-                </button>
+                <div class="form-actions">
+                    <button type="submit" class="btn-small">
+                        @(Model.IsEdit ? "Update" : "Save")
+                    </button>
 
-                @if (Model.IsEdit)
-                {
-                    <a href="/Contract/ContractLinks" class="btn-small">
-                        Cancel Edit
-                    </a>
-                }
+                    @if (Model.IsEdit)
+                    {
+                        <a href="/Contract/ContractLinks" class="btn-small">
+                            Cancel Edit
+                        </a>
+                    }
+                </div>
             </fieldset>
         </div>
     </form>

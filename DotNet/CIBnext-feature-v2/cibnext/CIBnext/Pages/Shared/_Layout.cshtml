@@ -10,10 +10,22 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 
-<body>
+<body class="app-shell">
 
     <div class="header">
         <div class="header-left">
+            <button type="button"
+                    class="menu-toggle"
+                    id="sidebarToggle"
+                    aria-label="Toggle menu"
+                    aria-controls="sidebar"
+                    aria-expanded="true"
+                    title="Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+
             <img src="~/images/logo.jpg" alt="CIB Logo">
             <div class="titles">
                 <h1>CIB Next</h1>
@@ -29,7 +41,7 @@
                     <path d="M16 17l5-5-5-5" />
                     <path d="M21 12H9" />
                 </svg>
-                Logout
+                <span>Logout</span>
             </a>
         }
     </div>
@@ -76,16 +88,12 @@
 
     <div class="wrapper">
 
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
         <div class="sidebar" id="sidebar">
 
-            <div class="sidebar-toggle" id="sidebarToggle" title="Collapse / Expand menu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M15 18l-6-6 6-6" />
-                </svg>
-            </div>
-
             <div class="sidebar-inner">
-                <div class="tree">
+                <div class="tree" role="navigation" aria-label="Main menu">
                     <ul>
 
                         <li>
@@ -110,7 +118,7 @@
                         </li>
 
                         <li>
-                            <span class="toggle open" data-menu-toggle="cib">
+                            <span class="toggle open" data-menu-toggle="cib" role="button" tabindex="0" aria-expanded="true" aria-controls="cib">
                                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
                                     <path d="M3 21h18" />
                                     <path d="M5 21V7l7-4 7 4v14" />
@@ -139,7 +147,7 @@
                                 @if (User.IsInRoles("2001", "2002", "2003", "ADMIN"))
                                 {
                                     <li>
-                                        <span class="toggle open" data-menu-toggle="subject">
+                                        <span class="toggle open" data-menu-toggle="subject" role="button" tabindex="0" aria-expanded="true" aria-controls="subject">
                                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
                                                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
                                             </svg>
@@ -188,7 +196,7 @@
                                 @if (User.IsInRoles("3001", "3002", "3003", "3004", "3005", "ADMIN"))
                                 {
                                     <li>
-                                        <span class="toggle open" data-menu-toggle="contract">
+                                        <span class="toggle open" data-menu-toggle="contract" role="button" tabindex="0" aria-expanded="true" aria-controls="contract">
                                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
                                                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
                                             </svg>
@@ -237,7 +245,7 @@
                                 @if (User.IsInRoles("5001", "5002", "5002", "5003", "ADMIN"))
                                 {
                                     <li>
-                                        <span class="toggle open" data-menu-toggle="report">
+                                        <span class="toggle open" data-menu-toggle="report" role="button" tabindex="0" aria-expanded="true" aria-controls="report">
                                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
                                                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
                                             </svg>

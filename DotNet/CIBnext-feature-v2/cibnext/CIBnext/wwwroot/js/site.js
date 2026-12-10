@@ -191,26 +191,218 @@
 
     /*
      * Sidebar and menu functionality
+     *
+     * Wide screens: the hamburger button switches the menu between full
+     * width and icons only (the choice is remembered).
+     * Small screens: the menu is hidden; the hamburger slides it over the page.
      */
 
     const sidebar = document.getElementById("sidebar");
     const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const smallScreen = window.matchMedia("(max-width: 900px)");
+
+    function isSmallScreen() {
+        return smallScreen.matches;
+    }
+
+    function updateMenuButton() {
+        if (!sidebar || !sidebarToggle) {
+            return;
+        }
+
+        sidebarToggle.setAttribute(
+            "aria-expanded",
+            String(isSmallScreen()
+                ? sidebar.classList.contains("open")
+                : !sidebar.classList.contains("collapsed"))
+        );
+    }
+
+    function closeMenuDrawer() {
+        if (!sidebar) {
+            return;
+        }
+
+        sidebar.classList.remove("open");
+        document.body.classList.remove("menu-open");
+        updateMenuButton();
+    }
+
+    function setMenuCollapsed(collapsed) {
+        sidebar.classList.toggle("collapsed", collapsed);
+        localStorage.setItem("cibSidebarCollapsed", String(collapsed));
+        updateMenuButton();
+    }
 
     if (sidebar) {
         if (localStorage.getItem("cibSidebarCollapsed") === "true") {
             sidebar.classList.add("collapsed");
         }
+
+        updateMenuButton();
     }
 
     if (sidebar && sidebarToggle) {
         sidebarToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("collapsed");
+            if (isSmallScreen()) {
+                const open = !sidebar.classList.contains("open");
 
-            localStorage.setItem(
-                "cibSidebarCollapsed",
-                sidebar.classList.contains("collapsed")
-            );
+                sidebar.classList.toggle("open", open);
+                document.body.classList.toggle("menu-open", open);
+                updateMenuButton();
+            } else {
+                setMenuCollapsed(!sidebar.classList.contains("collapsed"));
+            }
         });
+
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener("click", closeMenuDrawer);
+        }
+
+        // choosing a page closes the sliding menu
+        sidebar.addEventListener("click", function (event) {
+            const link = event.target.closest ? event.target.closest("a[href]") : null;
+
+            if (link && isSmallScreen()) {
+                closeMenuDrawer();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && sidebar.classList.contains("open")) {
+                closeMenuDrawer();
+                sidebarToggle.focus();
+            }
+        });
+
+        const onScreenSizeChange = function () {
+            closeMenuDrawer();
+            updateMenuButton();
+        };
+
+        if (smallScreen.addEventListener) {
+            smallScreen.addEventListener("change", onScreenSizeChange);
+        } else if (smallScreen.addListener) {
+            smallScreen.addListener(onScreenSizeChange);
+        }
+    }
+
+    /*
+     * Menu: highlight the page you are on and open its group.
+     */
+
+    if (sidebar) {
+        const lastPart = function (path) {
+            const parts = path.toLowerCase().replace(/\/+$/, "").split("/");
+            return { folder: parts.slice(0, -1).join("/"), name: parts[parts.length - 1] || "" };
+        };
+
+        const links = Array.prototype.slice
+            .call(sidebar.querySelectorAll(".tree a[href]"))
+            .filter(function (link) {
+                const href = link.getAttribute("href");
+                return href && href.charAt(0) === "/";
+            });
+
+        const here = lastPart(window.location.pathname);
+        let match = null;
+
+        links.forEach(function (link) {
+            if (!match && lastPart(link.pathname).folder + "/" + lastPart(link.pathname).name ===
+                here.folder + "/" + here.name) {
+                match = link;
+            }
+        });
+
+        if (!match) {
+            // Add... and ...ErrorList pages belong to their menu entry
+            const base = here.name.replace(/^add/, "").replace(/errorlist$/, "");
+
+            links.forEach(function (link) {
+                const target = lastPart(link.pathname);
+
+                if (!match && base && target.folder === here.folder &&
+                    (target.name === base || target.name.indexOf(base) === 0)) {
+                    match = link;
+                }
+            });
+        }
+
+        if (match) {
+            match.classList.add("active");
+            match.setAttribute("aria-current", "page");
+
+            let group = match.closest("ul.submenu");
+
+            while (group) {
+                group.classList.remove("closed");
+
+                const header = sidebar.querySelector('[data-menu-toggle="' + group.id + '"]');
+
+                if (header) {
+                    header.classList.add("open", "has-active");
+                    header.setAttribute("aria-expanded", "true");
+                }
+
+                group = group.parentElement ? group.parentElement.closest("ul.submenu") : null;
+            }
+
+            const inner = sidebar.querySelector(".sidebar-inner");
+
+            if (inner) {
+                const linkBox = match.getBoundingClientRect();
+                const innerBox = inner.getBoundingClientRect();
+
+                if (linkBox.bottom > innerBox.bottom - 8) {
+                    inner.scrollTop += linkBox.bottom - innerBox.bottom + 40;
+                } else if (linkBox.top < innerBox.top + 8) {
+                    inner.scrollTop -= innerBox.top - linkBox.top + 40;
+                }
+            }
+        }
+
+        // names next to the icons while the menu shows icons only
+        const tip = document.createElement("div");
+        tip.className = "nav-tip";
+        document.body.appendChild(tip);
+
+        const hideTip = function () {
+            tip.classList.remove("show");
+        };
+
+        sidebar.addEventListener("mouseover", function (event) {
+            const item = event.target.closest ? event.target.closest(".tree a, .toggle") : null;
+
+            if (!item || isSmallScreen() || !sidebar.classList.contains("collapsed")) {
+                hideTip();
+                return;
+            }
+
+            const label = item.querySelector(".label");
+
+            if (!label) {
+                hideTip();
+                return;
+            }
+
+            const box = item.getBoundingClientRect();
+
+            tip.textContent = label.textContent.trim();
+            tip.style.left = (box.right + 10) + "px";
+            tip.style.top = (box.top + box.height / 2 - tip.offsetHeight / 2) + "px";
+            tip.classList.add("show");
+        });
+
+        sidebar.addEventListener("mouseleave", hideTip);
+        sidebar.addEventListener("click", hideTip);
+        window.addEventListener("resize", hideTip);
+
+        const menuScroller = sidebar.querySelector(".sidebar-inner");
+
+        if (menuScroller) {
+            menuScroller.addEventListener("scroll", hideTip);
+        }
     }
 
     /*
@@ -219,17 +411,8 @@
      *    The CSS uses them, so every page adapts to the width it really has,
      *    whether the menu is open or collapsed.
      * 2) The menu is never opened or closed automatically while the window is
-     *    resized. Only when a page loads in a narrow window and the menu has
-     *    never been toggled, it starts collapsed (nothing is saved).
+     *    resized. On a small screen it is hidden until the hamburger is used.
      */
-
-    if (
-        sidebar &&
-        window.matchMedia("(max-width: 900px)").matches &&
-        localStorage.getItem("cibSidebarCollapsed") === null
-    ) {
-        sidebar.classList.add("collapsed");
-    }
 
     const contentArea = document.querySelector(".wrapper > .content");
 
@@ -257,7 +440,7 @@
     }
 
     document.querySelectorAll("[data-menu-toggle]").forEach(function (button) {
-        button.addEventListener("click", function () {
+        const toggleGroup = function () {
             const menuId = button.getAttribute("data-menu-toggle");
             const menu = document.getElementById(menuId);
 
@@ -265,12 +448,27 @@
                 return;
             }
 
-            if (menu.style.display === "none") {
-                menu.style.display = "block";
+            // in the icon-only menu a group icon opens the full menu first
+            if (sidebar && sidebar.classList.contains("collapsed") && !isSmallScreen()) {
+                setMenuCollapsed(false);
+                menu.classList.remove("closed");
                 button.classList.add("open");
-            } else {
-                menu.style.display = "none";
-                button.classList.remove("open");
+                button.setAttribute("aria-expanded", "true");
+                return;
+            }
+
+            const closed = menu.classList.toggle("closed");
+
+            button.classList.toggle("open", !closed);
+            button.setAttribute("aria-expanded", String(!closed));
+        };
+
+        button.addEventListener("click", toggleGroup);
+
+        button.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleGroup();
             }
         });
     });
@@ -2095,6 +2293,19 @@
                 t.focus();
                 if (current && current.anchor === t) { closeCurrent(false); } else { openCalendar(t._cdSource, t, true); }
             }
+        }
+    }, true);
+
+    // Clicking the label of a dropdown (for="...") opens the same smooth list,
+    // not the browser's own one.
+    document.addEventListener("click", function (e) {
+        var label = e.target && e.target.closest ? e.target.closest("label") : null;
+        var control = label && label.control;
+
+        if (control && canSelect(control) && e.target !== control) {
+            e.preventDefault();
+            control.focus();
+            if (current && current.anchor === control) { closeCurrent(false); } else { openSelect(control); }
         }
     }, true);
 

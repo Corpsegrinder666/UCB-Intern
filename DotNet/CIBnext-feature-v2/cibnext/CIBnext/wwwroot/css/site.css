@@ -1668,50 +1668,115 @@ button:disabled,
 
 /* =========================================================
    Main Application Layout
+   The header, the info bar and the footer stay where they are.
+   The menu and the page scroll on their own.
    ========================================================= */
 
+body.app-shell {
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ---------- Header ---------- */
+
 .header {
+    position: relative;
+    z-index: 60;
+    flex: 0 0 auto;
     height: 72px;
     background: linear-gradient(90deg, #d81e26 0%, #a3141b 100%);
+    box-shadow: 0 2px 10px rgba(110, 12, 18, .22);
     color: #fff;
-    padding: 0 28px;
+    padding: 0 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 .header-left {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
 }
 
     .header-left img {
         width: 42px;
         height: 42px;
+        flex: 0 0 42px;
         background: #fff;
         border-radius: 8px;
         padding: 5px;
         object-fit: contain;
     }
 
-    .header-left .titles h1 {
-        font-size: 21px;
-        font-weight: 700;
-        line-height: 1.25;
+    .header-left .titles {
+        min-width: 0;
     }
 
-    .header-left .titles p {
-        font-size: 12.5px;
-        color: #ffd9d9;
-        font-weight: 400;
+        .header-left .titles h1 {
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .header-left .titles p {
+            font-size: 12.5px;
+            color: #ffd9d9;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+/* Hamburger button */
+.menu-toggle {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+}
+
+    .menu-toggle svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .menu-toggle:hover {
+        background: rgba(255, 255, 255, .24);
+        border-color: rgba(255, 255, 255, .6);
+    }
+
+    .menu-toggle:active {
+        transform: scale(.95);
+    }
+
+    .menu-toggle:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
     }
 
 .logout-btn {
+    flex: 0 0 auto;
     color: #fff;
     text-decoration: none;
     font-size: 13.5px;
     font-weight: 600;
+    white-space: nowrap;
     border: 1px solid rgba(255, 255, 255, .7);
     padding: 9px 18px;
     border-radius: 6px;
@@ -1726,7 +1791,12 @@ button:disabled,
         color: #C40F1E;
     }
 
+/* ---------- Info bar ---------- */
+
 .info-bar {
+    position: relative;
+    z-index: 40;
+    flex: 0 0 auto;
     background: #fff;
     min-height: 48px;
     display: flex;
@@ -1755,108 +1825,91 @@ button:disabled,
         font-weight: 600;
     }
 
+/* ---------- Body: menu + page ---------- */
+
 .wrapper {
-    display: flex;
-    min-height: calc(100vh - 160px);
     position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
 }
+
+    /* the page scrolls inside its own box */
+    .wrapper > .content {
+        min-height: 0;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+    }
+
+.content {
+    flex: 1;
+    background: #f4f6f9;
+    padding: 26px;
+    min-width: 0;
+}
+
+/* ---------- Menu ---------- */
 
 .sidebar {
-    width: 280px;
-    background: #fff;
-    border-right: 1px solid #eef0f2;
-    padding: 18px 12px;
     position: relative;
-    flex-shrink: 0;
-    transition: width .2s ease, padding .2s ease;
-    overflow: visible;
+    z-index: 30;
+    flex: 0 0 auto;
+    width: 280px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid #e9edf2;
+    transition: width .22s ease;
 }
-
-    .sidebar.collapsed {
-        width: 74px;
-        padding: 18px 10px;
-    }
 
 .sidebar-inner {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-x: hidden;
+    overflow-y: auto;
+    padding: 14px 10px 18px;
+    overscroll-behavior: contain;
 }
 
-.sidebar-toggle {
-    position: absolute;
-    top: 18px;
-    right: -15px;
-    width: 30px;
-    height: 30px;
-    background: #E31B23;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 20;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-    transition: transform .2s ease, background .15s ease;
-    color: #fff;
+.sidebar-backdrop {
+    display: none;
 }
 
-    .sidebar-toggle:hover {
-        background: #a3141b;
-        transform: scale(1.08);
+/* slim scrollbars for the menu and the page */
+.sidebar-inner::-webkit-scrollbar,
+.wrapper > .content::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.sidebar-inner::-webkit-scrollbar-track,
+.wrapper > .content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-inner::-webkit-scrollbar-thumb,
+.wrapper > .content::-webkit-scrollbar-thumb {
+    background: #cfd6df;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background-clip: padding-box;
+}
+
+    .sidebar-inner::-webkit-scrollbar-thumb:hover,
+    .wrapper > .content::-webkit-scrollbar-thumb:hover {
+        background: #e0767b;
+        background-clip: padding-box;
     }
 
-    .sidebar-toggle svg {
-        width: 16px;
-        height: 16px;
-        stroke: #fff;
-        stroke-width: 3;
-        transition: transform .2s ease;
+@supports not selector(::-webkit-scrollbar) {
+    .sidebar-inner,
+    .wrapper > .content {
+        scrollbar-width: thin;
+        scrollbar-color: #cfd6df transparent;
     }
-
-.sidebar.collapsed .sidebar-toggle svg {
-    transform: rotate(180deg);
-}
-
-.tree ul {
-    list-style: none;
-    padding-left: 14px;
-}
-
-.tree > ul {
-    padding-left: 0;
-}
-
-.tree li {
-    margin: 4px 0;
-    line-height: 1.5;
-}
-
-.tree a,
-.toggle {
-    text-decoration: none;
-    color: #4a5568;
-    cursor: pointer;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    width: 100%;
-    font-size: 13.8px;
-    transition: .12s;
-    white-space: nowrap;
-}
-
-.tree .main-link {
-    color: #1f2937 !important;
-    font-weight: 600 !important;
-}
-
-.tree a:hover,
-.toggle:hover {
-    background: #fdecec;
-    color: #C40F1E !important;
 }
 
 .icon {
@@ -1866,12 +1919,98 @@ button:disabled,
     stroke: currentColor;
 }
 
+.tree ul {
+    list-style: none;
+    padding: 0;
+}
+
+.tree li {
+    margin: 2px 0;
+    line-height: 1.4;
+}
+
+.tree a,
+.toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    .tree a:hover,
+    .toggle:hover {
+        background: #fdecec;
+        color: #C40F1E;
+    }
+
+    .tree a:focus-visible,
+    .toggle:focus-visible {
+        outline: 2px solid rgba(227, 27, 35, .5);
+        outline-offset: -2px;
+    }
+
+.tree .icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    stroke: currentColor;
+}
+
+.tree .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* the page you are on */
+.tree a.active {
+    background: #fdecee;
+    color: #b5141b;
+}
+
+    .tree a.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 20%;
+        bottom: 20%;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: #E31B23;
+    }
+
+    .tree a.active:hover {
+        background: #fbdde0;
+    }
+
+.toggle.has-active {
+    color: #b5141b;
+}
+
 .toggle .chev {
     margin-left: auto;
     width: 14px;
     height: 14px;
-    transition: transform .15s;
     flex-shrink: 0;
+    color: #94a3b8;
+    transition: transform .18s ease, color .15s ease;
+}
+
+.toggle:hover .chev,
+.toggle.has-active .chev {
+    color: currentColor;
 }
 
 .toggle.open .chev {
@@ -1880,58 +2019,208 @@ button:disabled,
 
 .submenu {
     display: block;
-    border-left: 2px dashed #e2e5ea;
-    margin-left: 20px;
-    padding-left: 4px;
-    padding-top: 2px;
+    margin: 2px 0 6px 18px;
+    padding-left: 6px;
+    border-left: 2px solid #eef0f3;
+    animation: submenuIn .18s ease-out;
 }
 
-    .submenu a {
-        font-size: 13.2px;
-        color: #6b7280;
-        font-weight: 500;
+    .submenu.closed {
+        display: none;
     }
+
+    .submenu a,
+    .submenu .toggle {
+        padding: 8px 10px;
+        gap: 10px;
+        font-size: 13.5px;
+    }
+
+    .submenu a {
+        color: #5b6675;
+        font-weight: 500;
+        white-space: normal;
+    }
+
+        .submenu a .label {
+            overflow: visible;
+            text-overflow: clip;
+            line-height: 1.3;
+        }
 
     .submenu .dot {
         width: 6px;
         height: 6px;
+        flex: 0 0 6px;
         border-radius: 50%;
         background: #cbd5e1;
-        flex-shrink: 0;
+        transition: background-color .15s ease, transform .15s ease;
     }
 
-.sidebar.collapsed .label,
-.sidebar.collapsed .chev,
-.sidebar.collapsed .submenu {
-    display: none !important;
+    .submenu a:hover .dot {
+        background: #E31B23;
+    }
+
+    .submenu a.active {
+        font-weight: 600;
+    }
+
+        .submenu a.active .dot {
+            background: #E31B23;
+            transform: scale(1.35);
+        }
+
+@keyframes submenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
-.sidebar.collapsed .tree a,
-.sidebar.collapsed .toggle {
-    justify-content: center;
-    padding: 10px 0;
+/* tooltip for the icon-only menu */
+.nav-tip {
+    position: fixed;
+    z-index: 9500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #1f2937;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .25);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-4px);
+    pointer-events: none;
+    transition: opacity .12s ease, transform .12s ease;
 }
 
-.content {
-    flex: 1;
-    background: #f4f6f9;
-    padding: 26px;
-    min-width: 0;
+    .nav-tip.show {
+        opacity: 1;
+        transform: none;
+    }
+
+/* icon-only menu (wide screens) */
+@media (min-width: 901px) {
+    .sidebar.collapsed {
+        width: 74px;
+    }
+
+        .sidebar.collapsed .sidebar-inner {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .sidebar.collapsed .label,
+        .sidebar.collapsed .chev,
+        .sidebar.collapsed .submenu {
+            display: none !important;
+        }
+
+        .sidebar.collapsed .tree a,
+        .sidebar.collapsed .toggle {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .sidebar.collapsed .tree .icon {
+            width: 20px;
+            height: 20px;
+            flex-basis: 20px;
+        }
 }
+
+/* ---------- Footer ---------- */
 
 .footer {
-    position: absolute;
-    bottom: 0;
+    position: relative;
+    z-index: 60;
+    flex: 0 0 auto;
     width: 100%;
-    white-space: nowrap;
-    line-height: 60px;
     height: 42px;
+    white-space: nowrap;
     background: #1a202c;
     color: #a0aec0;
     font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+/* ---------- Small screens: the menu slides over the page ---------- */
+
+@media (max-width: 900px) {
+    .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(300px, 86vw);
+        visibility: hidden;
+        transform: translateX(-100%);
+        box-shadow: none;
+        transition: transform .25s ease, visibility 0s linear .25s, box-shadow .25s ease;
+    }
+
+        .sidebar.open {
+            visibility: visible;
+            transform: none;
+            box-shadow: 8px 0 30px rgba(15, 23, 42, .22);
+            transition: transform .25s ease, visibility 0s, box-shadow .25s ease;
+        }
+
+    .sidebar-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 29;
+        display: block;
+        background: rgba(15, 23, 42, .45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+    }
+
+    body.menu-open .sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .info-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: thin;
+    }
+
+    .info-item {
+        flex: 0 0 auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .logout-btn {
+        padding: 9px 11px;
+    }
+
+        .logout-btn span {
+            display: none;
+        }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar-backdrop,
+    .submenu,
+    .nav-tip {
+        transition: none;
+        animation: none;
+    }
 }
 
 /* Index and Home pages */
@@ -3792,6 +4081,193 @@ input[type="date"] {
         max-width: 100%;
     }
 
+/* Add Owner Link / Add Contract Link
+   The label and the field of every row are grid cells, so both columns line up
+   exactly. Fields are 180px wide like every other section, and each label column
+   is only as wide as its longest label (no big empty gap between label and field).
+   Owner Links: Branch Name, Institution code | Role, Owner code.
+   Contract Links: Branch on the top row (its field reaches from the Type of Link
+   field to the F.I. Primary Code field); Type of Link, Contract code | Primary code,
+   Secondary code. */
+.owner-links-page > form:not([method="get"]) > .section > fieldset,
+.contract-links-page fieldset#add-edit-fieldset {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 180px);
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: center;
+    justify-content: start;
+}
+
+    .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row,
+    .contract-links-page fieldset#add-edit-fieldset > .form-row {
+        display: contents;
+    }
+
+        .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row > label,
+        .contract-links-page fieldset#add-edit-fieldset > .form-row > label {
+            width: auto;
+            min-width: 0;
+            flex: none;
+            white-space: nowrap;
+        }
+
+        .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row > :is(input:not([type="checkbox"]):not([type="radio"]), select),
+        .contract-links-page fieldset#add-edit-fieldset > .form-row > :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            flex: none;
+        }
+
+    .owner-links-page > form:not([method="get"]) > .section > fieldset > :is(button, a),
+    .contract-links-page fieldset#add-edit-fieldset > :is(button, a) {
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin-top: 4px;
+    }
+
+    .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-actions,
+    .contract-links-page fieldset#add-edit-fieldset > .form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--action-gap);
+    }
+
+        .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-actions > :is(button, a),
+        .contract-links-page fieldset#add-edit-fieldset > .form-actions > :is(button, a) {
+            margin-top: 4px;
+        }
+
+/* wide: two columns of label + field that fill the section, with the same small
+   gap between the pairs as the Search section above */
+.content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset,
+.content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset {
+    grid-template-columns: max-content minmax(0, 1fr) 28px max-content minmax(0, 1fr);
+    padding-right: 28px;
+}
+
+    /* Owner Links */
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(1) > label {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(1) > :is(input, select) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(2) > label {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(2) > :is(input, select) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(3) > label {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(3) > :is(input, select) {
+        grid-column: 5;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(4) > label {
+        grid-column: 4;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row:nth-of-type(4) > :is(input, select) {
+        grid-column: 5;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .owner-links-page > form:not([method="get"]) > .section > fieldset > button {
+        grid-row: 3;
+    }
+
+    /* Contract Links */
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(1) > label {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(1) > :is(input, select) {
+        grid-column: 2 / 6;
+        grid-row: 1;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(2) > label {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(2) > :is(input, select) {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(3) > label {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(3) > :is(input, select) {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(4) > label {
+        grid-column: 4;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(4) > :is(input, select) {
+        grid-column: 5;
+        grid-row: 2;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(5) > label {
+        grid-column: 4;
+        grid-row: 3;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > .form-row:nth-of-type(5) > :is(input, select) {
+        grid-column: 5;
+        grid-row: 3;
+    }
+
+    .content:not(.cw-900) .contract-links-page fieldset#add-edit-fieldset > :is(button, a, .form-actions) {
+        grid-row: 4;
+    }
+
+/* narrower than 900px: one column, in the same order */
+.content.cw-900 .owner-links-page > form:not([method="get"]) > .section > fieldset,
+.content.cw-900 .contract-links-page fieldset#add-edit-fieldset {
+    grid-template-columns: max-content minmax(0, 180px);
+}
+
+/* narrower than 560px: label above its field */
+.content.cw-560 .owner-links-page > form:not([method="get"]) > .section > fieldset,
+.content.cw-560 .contract-links-page fieldset#add-edit-fieldset {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+}
+
+    .content.cw-560 .owner-links-page > form:not([method="get"]) > .section > fieldset > .form-row > :is(input:not([type="checkbox"]):not([type="radio"]), select),
+    .content.cw-560 .contract-links-page fieldset#add-edit-fieldset > .form-row > :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        max-width: 360px;
+        margin-bottom: 8px;
+    }
+
 /* =========================================================
    Add pages: child section titles, search buttons, auto fields
    ========================================================= */
@@ -3899,16 +4375,12 @@ input[type="date"] {
 
 /* =========================================================
    Add pages: General section - Branch field
-   The last column of the General table shrinks to its 180px field, so the
-   full-width Branch field ends exactly where Cif No / Borrower Name ends.
+   Branch is the same size as the FI Subject Code field below it and sits in
+   the same column, so their left and right edges line up.
    ========================================================= */
 
-.content .general-table > tbody > tr > td:nth-child(4) {
-    width: 1%;
-}
-
 .content .general-table .branch-select {
-    width: 100%;
+    width: 180px;
     max-width: 100%;
 }
 
@@ -3980,11 +4452,6 @@ input[type="date"] {
         .content.cw-1000 .add-personal-information-page table:has(td:nth-child(5)) td:has(> input[type="checkbox"]) {
             grid-column: 1 / -1;
         }
-
-/* the Branch field is a normal field again */
-.content.cw-780 .general-table .branch-select {
-    width: 180px;
-}
 
 /* ---- Add pages: address cards 3 > 2 > 1 ---- */
 .content.cw-780 .add-personal-information-page {
@@ -4072,11 +4539,6 @@ input[type="date"] {
 
 /* ---- Small screens: smaller menu and page margins ---- */
 @media (max-width: 900px) {
-    .sidebar.collapsed {
-        width: 56px;
-        padding: 18px 6px;
-    }
-
     .content {
         padding: 16px;
     }
