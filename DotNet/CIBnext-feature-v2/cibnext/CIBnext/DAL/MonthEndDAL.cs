@@ -1,100 +1,62 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using Oracle.ManagedDataAccess.Client;
+﻿using Microsoft.Extensions.Configuration;
 using NLog;
+using Oracle.ManagedDataAccess.Client;
+using System;
 using System.Data;
 
 namespace CIBnext.DAL
 {
     public class MonthEndDAL
     {
-        Logger _logger = LogManager.GetLogger("MonthEndDAL");
+        private static readonly Logger _logger = LogManager.GetLogger("MonthEndDAL");
+
+        private readonly IConfiguration _configuration;
+
+        public MonthEndDAL(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
 
         internal bool UpdateSubjectsToLock()
         {
-            try
-            {
-                using (OracleCommand com = new OracleCommand())
-                using (com.Connection = new OracleConnection(WebConfig.UcibConnectionString))
-                {
-                    com.Connection.Open();
-                    com.CommandText = "PKG_MTH_END.SP_LOCK_SUBJECTS";
-                    com.CommandType = CommandType.StoredProcedure;
-
-                    com.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex.ToString());
-                return false;
-            }
-            return true;
+            return RunProcedure("PKG_MTH_END.SP_LOCK_SUBJECTS");
         }
 
         internal bool UpdateLinksToLock()
         {
-            try
-            {
-                using (OracleCommand com = new OracleCommand())
-                using (com.Connection = new OracleConnection(WebConfig.UcibConnectionString))
-                {
-                    com.Connection.Open();
-                    com.CommandText = "PKG_MTH_END.SP_LOCK_LINKS";
-                    com.CommandType = CommandType.StoredProcedure;
-
-                    com.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex.ToString());
-                return false;
-            }
-            return true;
+            return RunProcedure("PKG_MTH_END.SP_LOCK_LINKS");
         }
 
         internal bool TruncateErrorTables()
         {
-            try
-            {
-                using (OracleCommand com = new OracleCommand())
-                using (com.Connection = new OracleConnection(WebConfig.UcibConnectionString))
-                {
-                    com.Connection.Open();
-                    com.CommandText = "PKG_MTH_END.SP_CLEAR_ERROR_LIST";
-                    com.CommandType = CommandType.StoredProcedure;
-
-                    com.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex.ToString());
-                return false;
-            }
-            return true;
+            return RunProcedure("PKG_MTH_END.SP_CLEAR_ERROR_LIST");
         }
 
         internal bool UpdateTMTAContractsToTerminate()
         {
+            return RunProcedure("PKG_MTH_END.SP_TERMINATE_TMTA_CONTRACTS");
+        }
+
+        // The four steps only differ by the stored procedure name.
+        private bool RunProcedure(string procedureName)
+        {
             try
             {
-                using (OracleCommand com = new OracleCommand())
-                using (com.Connection = new OracleConnection(WebConfig.UcibConnectionString))
-                {
-                    com.Connection.Open();
-                    com.CommandText = "PKG_MTH_END.SP_TERMINATE_TMTA_CONTRACTS";
-                    com.CommandType = CommandType.StoredProcedure;
+                // Same connection string the old WebConfig.UcibConnectionString used.
+                // Use the same key/lookup that your other DAL classes use.
+                string connectionString = _configuration.GetConnectionString("UcibConnectionString");
 
+                using (OracleConnection connection = new OracleConnection(connectionString))
+                using (OracleCommand com = new OracleCommand(procedureName, connection))
+                {
+                    com.CommandType = CommandType.StoredProcedure;
+                    connection.Open();
                     com.ExecuteNonQuery();
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error(ex.ToString());
+                _logger.Error(ex, "Month end procedure {Procedure} failed.", procedureName);
                 return false;
             }
             return true;

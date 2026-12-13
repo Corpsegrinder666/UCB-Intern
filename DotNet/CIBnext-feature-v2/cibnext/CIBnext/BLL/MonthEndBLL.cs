@@ -1,14 +1,17 @@
 ﻿using CIBnext.DAL;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using Microsoft.Extensions.Configuration;
 
 namespace CIBnext.BLL
 {
     public class MonthEndBLL
     {
-        MonthEndDAL dal = new MonthEndDAL();
+        private readonly MonthEndDAL dal;
+
+        public MonthEndBLL(IConfiguration configuration)
+        {
+            dal = new MonthEndDAL(configuration);
+        }
+
         public bool LockSubjects()
         {
             return dal.UpdateSubjectsToLock();

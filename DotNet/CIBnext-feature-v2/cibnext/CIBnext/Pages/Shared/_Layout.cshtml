@@ -132,17 +132,48 @@
 
                             <ul id="cib" class="submenu">
 
-                                <li>
-                                    <a href="#">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
-                                            <rect x="3" y="3" width="7" height="7" rx="1" />
-                                            <rect x="14" y="3" width="7" height="7" rx="1" />
-                                            <rect x="3" y="14" width="7" height="7" rx="1" />
-                                            <rect x="14" y="14" width="7" height="7" rx="1" />
-                                        </svg>
-                                        <span class="label">Back Office</span>
-                                    </a>
-                                </li>
+                                @if (User.IsInRoles("ADMIN"))
+                                {
+                                    <li>
+                                        <span class="toggle open" data-menu-toggle="backoffice" role="button" tabindex="0" aria-expanded="true" aria-controls="backoffice">
+                                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                                <rect x="3" y="3" width="7" height="7" rx="1" />
+                                                <rect x="14" y="3" width="7" height="7" rx="1" />
+                                                <rect x="3" y="14" width="7" height="7" rx="1" />
+                                                <rect x="14" y="14" width="7" height="7" rx="1" />
+                                            </svg>
+                                            <span class="label">Back Office</span>
+                                            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M9 18l6-6-6-6" />
+                                            </svg>
+                                        </span>
+
+                                        <ul id="backoffice" class="submenu">
+
+                                            <li>
+                                                <a href="/BackOffice/FileGeneration">
+                                                    <span class="dot"></span>
+                                                    <span class="label">File Generation</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="/BackOffice/MonthEndProcess">
+                                                    <span class="dot"></span>
+                                                    <span class="label">Month End Process</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="/BackOffice/SecurityFileGeneration">
+                                                    <span class="dot"></span>
+                                                    <span class="label">Security File Generation</span>
+                                                </a>
+                                            </li>
+
+                                        </ul>
+                                    </li>
+                                }
 
                                 @if (User.IsInRoles("2001", "2002", "2003", "ADMIN"))
                                 {

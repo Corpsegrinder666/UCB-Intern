@@ -1,0 +1,62 @@
+﻿@page
+@model CIBnext.Pages.BackOffice.MonthEndProcessModel
+@{
+    ViewData["Title"] = "Month End Process";
+}
+
+<div class="month-end-page">
+
+    <div class="page-title">Month End Process</div>
+
+    @* Only carries the anti-forgery token that the AJAX calls send back *@
+    <form id="monthEndForm" method="post">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <div class="section">
+        <fieldset>
+            <legend>Process Steps</legend>
+
+            <div class="me-actions">
+                <button type="button" id="btnStartAll" class="btn-small">Start All</button>
+            </div>
+
+            <table class="month-end-table">
+                <thead>
+                    <tr>
+                        <th>Step</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-step="LockSubjects">
+                        <td>Lock Subjects</td>
+                        <td class="me-status" data-state="idle" aria-live="polite">Not started</td>
+                        <td><button type="button" class="btn-small me-start" id="btnStepLockSubjects">Start</button></td>
+                    </tr>
+                    <tr data-step="LockLinks">
+                        <td>Lock Links</td>
+                        <td class="me-status" data-state="idle" aria-live="polite">Not started</td>
+                        <td><button type="button" class="btn-small me-start" id="btnStepLockLinks">Start</button></td>
+                    </tr>
+                    <tr data-step="ClearErrors">
+                        <td>Clear Error List</td>
+                        <td class="me-status" data-state="idle" aria-live="polite">Not started</td>
+                        <td><button type="button" class="btn-small me-start" id="btnStepErrorList">Start</button></td>
+                    </tr>
+                    <tr data-step="TerminateTMTAContracts">
+                        <td>Terminate TM/TA Contracts</td>
+                        <td class="me-status" data-state="idle" aria-live="polite">Not started</td>
+                        <td><button type="button" class="btn-small me-start" id="btnStepTerminateContracts">Start</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="me-note">Start All runs the steps from top to bottom and stops if a step fails.</p>
+        </fieldset>
+    </div>
+
+</div>
+
+<script src="~/js/month-end-process.js" asp-append-version="true"></script>

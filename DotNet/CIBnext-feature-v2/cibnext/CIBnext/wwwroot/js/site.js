@@ -1348,6 +1348,129 @@
         });
     }
 
+    /*
+     * Month End Process page functionality
+     */
+
+    const monthEndPage = document.querySelector(".month-end-page");
+
+    if (monthEndPage) {
+        const monthEndSteps = [
+            { handler: "LockSubjects", button: "btnStepLockSubjects" },
+            { handler: "LockLinks", button: "btnStepLockLinks" },
+            { handler: "ClearErrors", button: "btnStepErrorList" },
+            { handler: "TerminateTMTAContracts", button: "btnStepTerminateContracts" }
+        ];
+
+        const monthEndToken = monthEndPage.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        );
+        const startAllButton = document.getElementById("btnStartAll");
+        let monthEndRunning = false;
+
+        function setMonthEndStatus(step, state, text) {
+            const button = document.getElementById(step.button);
+            const cell = button ? button.closest("tr").querySelector(".me-status") : null;
+
+            if (cell) {
+                cell.dataset.state = state;
+                cell.textContent = text;
+            }
+        }
+
+        function refreshMonthEndButtons() {
+            let pending = 0;
+
+            monthEndSteps.forEach(function (step) {
+                const button = document.getElementById(step.button);
+                const cell = button.closest("tr").querySelector(".me-status");
+                const done = cell.dataset.state === "done";
+
+                button.disabled = monthEndRunning || done;
+
+                if (!done) {
+                    pending++;
+                }
+            });
+
+            if (startAllButton) {
+                startAllButton.disabled = monthEndRunning || pending === 0;
+            }
+        }
+
+        async function runMonthEndStep(step) {
+            setMonthEndStatus(step, "processing", "Processing...");
+
+            try {
+                const response = await fetch(
+                    window.location.pathname + "?handler=" + step.handler,
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "RequestVerificationToken": monthEndToken ? monthEndToken.value : "",
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("The request failed (" + response.status + ").");
+                }
+
+                const result = await response.json();
+
+                setMonthEndStatus(
+                    step,
+                    result.success ? "done" : "error",
+                    result.message || (result.success ? "Done." : "Error!")
+                );
+
+                return !!result.success;
+            } catch (error) {
+                console.error("Month end step error:", error);
+                setMonthEndStatus(step, "error", "Error!");
+                return false;
+            }
+        }
+
+        async function runMonthEndSteps(steps) {
+            if (monthEndRunning) {
+                return;
+            }
+
+            monthEndRunning = true;
+            refreshMonthEndButtons();
+
+            for (let i = 0; i < steps.length; i++) {
+                const succeeded = await runMonthEndStep(steps[i]);
+
+                if (!succeeded) {
+                    break; // Start All stops at the first failed step
+                }
+            }
+
+            monthEndRunning = false;
+            refreshMonthEndButtons();
+        }
+
+        monthEndSteps.forEach(function (step) {
+            document.getElementById(step.button).addEventListener("click", function () {
+                runMonthEndSteps([step]);
+            });
+        });
+
+        if (startAllButton) {
+            startAllButton.addEventListener("click", function () {
+                // skip steps that already finished
+                runMonthEndSteps(monthEndSteps.filter(function (step) {
+                    const button = document.getElementById(step.button);
+                    return button.closest("tr").querySelector(".me-status").dataset.state !== "done";
+                }));
+            });
+        }
+    }
+
 });
 
 /*
@@ -1498,7 +1621,7 @@
         function addOption(opt) {
             var node = el("div", "cd-opt");
             node.setAttribute("role", "option");
-            node.appendChild(el("span", "", opt.text === "" ? " " : opt.text));
+            node.appendChild(el("span", "", opt.text === "" ? " " : opt.text));
 
             if (opt.value === "") { node.classList.add("cd-placeholder"); }
             if (opt.disabled) { node.classList.add("cd-disabled"); }
