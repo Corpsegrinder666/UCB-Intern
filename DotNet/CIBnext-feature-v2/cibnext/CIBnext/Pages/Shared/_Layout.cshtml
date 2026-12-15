@@ -55,7 +55,10 @@
                     <rect x="3" y="4" width="18" height="18" rx="2" />
                     <path d="M16 2v4M8 2v4M3 10h18" />
                 </svg>
-                Reporting Period : <b>@User.FindFirst("ReportingPeriod")?.Value</b>
+                <span class="info-text">
+                    <span class="info-label">Reporting Period</span>
+                    <b>@User.FindFirst("ReportingPeriod")?.Value</b>
+                </span>
             </div>
 
             <div class="info-item">
@@ -63,7 +66,10 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                 </svg>
-                Role Name : <b>@User.FindFirst("FullName")?.Value</b>
+                <span class="info-text">
+                    <span class="info-label">Role Name</span>
+                    <b>@User.FindFirst("FullName")?.Value</b>
+                </span>
             </div>
 
             <div class="info-item">
@@ -72,7 +78,10 @@
                     <path d="M5 21V7l7-4 7 4v14" />
                     <path d="M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1" />
                 </svg>
-                Branch : <b>@User.FindFirst("BranchName")?.Value</b>
+                <span class="info-text">
+                    <span class="info-label">Branch</span>
+                    <b>@User.FindFirst("BranchName")?.Value</b>
+                </span>
             </div>
 
             <div class="info-item">
@@ -80,7 +89,10 @@
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 7v5l3 3" />
                 </svg>
-                Login Time : <b>@Context.Session.GetString("LoginTime")</b>
+                <span class="info-text">
+                    <span class="info-label">Login Time</span>
+                    <b>@Context.Session.GetString("LoginTime")</b>
+                </span>
             </div>
 
         </div>
@@ -161,13 +173,6 @@
                                                 <a href="/BackOffice/MonthEndProcess">
                                                     <span class="dot"></span>
                                                     <span class="label">Month End Process</span>
-                                                </a>
-                                            </li>
-
-                                            <li>
-                                                <a href="/BackOffice/SecurityFileGeneration">
-                                                    <span class="dot"></span>
-                                                    <span class="label">Security File Generation</span>
                                                 </a>
                                             </li>
 

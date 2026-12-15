@@ -44,7 +44,7 @@ namespace CIBnext.DAL
             {
                 // Same connection string the old WebConfig.UcibConnectionString used.
                 // Use the same key/lookup that your other DAL classes use.
-                string connectionString = _configuration.GetConnectionString("UcibConnectionString");
+                string connectionString = _configuration.GetConnectionString("OracleConnection");
 
                 using (OracleConnection connection = new OracleConnection(connectionString))
                 using (OracleCommand com = new OracleCommand(procedureName, connection))

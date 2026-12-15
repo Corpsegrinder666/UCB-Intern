@@ -1,5 +1,12 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
 
+    // Pages swapped in by the navigation below fire this event again:
+    // then only the page part is started again, never the menu or the layout.
+    if (window.cibInitPage) {
+        window.cibInitPage();
+        return;
+    }
+
     const messageSelector =
         "#validationModal, #messageModal, #clientMessageModal, " +
         ".message-overlay:not(#deleteConfirmModal)";
@@ -194,7 +201,7 @@
      *
      * Wide screens: the hamburger button switches the menu between full
      * width and icons only (the choice is remembered).
-     * Small screens: the menu is hidden; the hamburger slides it over the page.
+     * Small windows: the menu is the icon strip; the hamburger opens it over the page.
      */
 
     const sidebar = document.getElementById("sidebar");
@@ -204,6 +211,13 @@
 
     function isSmallScreen() {
         return smallScreen.matches;
+    }
+
+    // true while the menu shows icons only (collapsed, or a small window with the menu closed)
+    function isRailMenu() {
+        return !!sidebar && (isSmallScreen()
+            ? !sidebar.classList.contains("open")
+            : sidebar.classList.contains("collapsed"));
     }
 
     function updateMenuButton() {
@@ -231,12 +245,26 @@
 
     function setMenuCollapsed(collapsed) {
         sidebar.classList.toggle("collapsed", collapsed);
-        localStorage.setItem("cibSidebarCollapsed", String(collapsed));
+
+        try {
+            localStorage.setItem("cibSidebarCollapsed", String(collapsed));
+        } catch (error) {
+            // the choice is simply not remembered
+        }
+
         updateMenuButton();
     }
 
     if (sidebar) {
-        if (localStorage.getItem("cibSidebarCollapsed") === "true") {
+        let wasCollapsed = false;
+
+        try {
+            wasCollapsed = localStorage.getItem("cibSidebarCollapsed") === "true";
+        } catch (error) {
+            // storage is blocked: start expanded
+        }
+
+        if (wasCollapsed) {
             sidebar.classList.add("collapsed");
         }
 
@@ -290,9 +318,46 @@
 
     /*
      * Menu: highlight the page you are on and open its group.
+     * The menu also remembers which groups were open and how far it was
+     * scrolled, so even a full browser refresh looks the same as before.
      */
 
-    if (sidebar) {
+    const GROUPS_KEY = "cibMenuGroups";
+    const SCROLL_KEY = "cibMenuScroll";
+    const menuScroller = sidebar ? sidebar.querySelector(".sidebar-inner") : null;
+
+    function readGroupStates() {
+        try {
+            return JSON.parse(sessionStorage.getItem(GROUPS_KEY)) || {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveGroupState(id, open) {
+        try {
+            const states = readGroupStates();
+            states[id] = open;
+            sessionStorage.setItem(GROUPS_KEY, JSON.stringify(states));
+        } catch (error) {
+            // the menu simply forgets the state
+        }
+    }
+
+    function highlightMenu() {
+        if (!sidebar) {
+            return;
+        }
+
+        sidebar.querySelectorAll(".tree a.active").forEach(function (link) {
+            link.classList.remove("active");
+            link.removeAttribute("aria-current");
+        });
+
+        sidebar.querySelectorAll(".toggle.has-active").forEach(function (toggle) {
+            toggle.classList.remove("has-active");
+        });
+
         const lastPart = function (path) {
             const parts = path.toLowerCase().replace(/\/+$/, "").split("/");
             return { folder: parts.slice(0, -1).join("/"), name: parts[parts.length - 1] || "" };
@@ -329,40 +394,75 @@
             });
         }
 
-        if (match) {
-            match.classList.add("active");
-            match.setAttribute("aria-current", "page");
-
-            let group = match.closest("ul.submenu");
-
-            while (group) {
-                group.classList.remove("closed");
-
-                const header = sidebar.querySelector('[data-menu-toggle="' + group.id + '"]');
-
-                if (header) {
-                    header.classList.add("open", "has-active");
-                    header.setAttribute("aria-expanded", "true");
-                }
-
-                group = group.parentElement ? group.parentElement.closest("ul.submenu") : null;
-            }
-
-            const inner = sidebar.querySelector(".sidebar-inner");
-
-            if (inner) {
-                const linkBox = match.getBoundingClientRect();
-                const innerBox = inner.getBoundingClientRect();
-
-                if (linkBox.bottom > innerBox.bottom - 8) {
-                    inner.scrollTop += linkBox.bottom - innerBox.bottom + 40;
-                } else if (linkBox.top < innerBox.top + 8) {
-                    inner.scrollTop -= innerBox.top - linkBox.top + 40;
-                }
-            }
+        if (!match) {
+            return;
         }
 
-        // names next to the icons while the menu shows icons only
+        match.classList.add("active");
+        match.setAttribute("aria-current", "page");
+
+        let group = match.closest("ul.submenu");
+
+        while (group) {
+            group.classList.remove("closed");
+
+            const header = sidebar.querySelector('[data-menu-toggle="' + group.id + '"]');
+
+            if (header) {
+                header.classList.add("open", "has-active");
+                header.setAttribute("aria-expanded", "true");
+            }
+
+            group = group.parentElement ? group.parentElement.closest("ul.submenu") : null;
+        }
+
+        if (menuScroller) {
+            const linkBox = match.getBoundingClientRect();
+            const innerBox = menuScroller.getBoundingClientRect();
+
+            if (linkBox.bottom > innerBox.bottom - 8) {
+                menuScroller.scrollTop += linkBox.bottom - innerBox.bottom + 40;
+            } else if (linkBox.top < innerBox.top + 8) {
+                menuScroller.scrollTop -= innerBox.top - linkBox.top + 40;
+            }
+        }
+    }
+
+    if (sidebar) {
+        // groups that were closed earlier stay closed
+        const savedGroups = readGroupStates();
+
+        sidebar.querySelectorAll("[data-menu-toggle]").forEach(function (button) {
+            const menu = document.getElementById(button.getAttribute("data-menu-toggle"));
+
+            if (menu && savedGroups[menu.id] === false) {
+                menu.classList.add("closed");
+                button.classList.remove("open");
+                button.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        if (menuScroller) {
+            try {
+                menuScroller.scrollTop = Number(sessionStorage.getItem(SCROLL_KEY)) || 0;
+            } catch (error) {
+                // start at the top
+            }
+
+            menuScroller.addEventListener("scroll", function () {
+                try {
+                    sessionStorage.setItem(SCROLL_KEY, String(menuScroller.scrollTop));
+                } catch (error) {
+                    // nothing to remember
+                }
+            }, { passive: true });
+        }
+
+        highlightMenu();
+    }
+
+    // names next to the icons while the menu shows icons only
+    if (sidebar) {
         const tip = document.createElement("div");
         tip.className = "nav-tip";
         document.body.appendChild(tip);
@@ -374,7 +474,7 @@
         sidebar.addEventListener("mouseover", function (event) {
             const item = event.target.closest ? event.target.closest(".tree a, .toggle") : null;
 
-            if (!item || isSmallScreen() || !sidebar.classList.contains("collapsed")) {
+            if (!item || !isRailMenu()) {
                 hideTip();
                 return;
             }
@@ -394,11 +494,47 @@
             tip.classList.add("show");
         });
 
+        // Up / Down / Home / End move through the menu entries
+        sidebar.addEventListener("keydown", function (event) {
+            const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+
+            if (keys.indexOf(event.key) === -1 || event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+            }
+
+            const entries = Array.prototype.filter.call(
+                sidebar.querySelectorAll(".tree a[href], .tree .toggle"),
+                function (entry) {
+                    return entry.offsetParent !== null;
+                }
+            );
+
+            const at = entries.indexOf(document.activeElement);
+
+            if (!entries.length || at === -1) {
+                return;
+            }
+
+            event.preventDefault();
+
+            let target = at;
+
+            if (event.key === "ArrowDown") {
+                target = Math.min(entries.length - 1, at + 1);
+            } else if (event.key === "ArrowUp") {
+                target = Math.max(0, at - 1);
+            } else if (event.key === "Home") {
+                target = 0;
+            } else {
+                target = entries.length - 1;
+            }
+
+            entries[target].focus();
+        });
+
         sidebar.addEventListener("mouseleave", hideTip);
         sidebar.addEventListener("click", hideTip);
         window.addEventListener("resize", hideTip);
-
-        const menuScroller = sidebar.querySelector(".sidebar-inner");
 
         if (menuScroller) {
             menuScroller.addEventListener("scroll", hideTip);
@@ -449,11 +585,19 @@
             }
 
             // in the icon-only menu a group icon opens the full menu first
-            if (sidebar && sidebar.classList.contains("collapsed") && !isSmallScreen()) {
-                setMenuCollapsed(false);
+            if (isRailMenu()) {
+                if (isSmallScreen()) {
+                    sidebar.classList.add("open");
+                    document.body.classList.add("menu-open");
+                    updateMenuButton();
+                } else {
+                    setMenuCollapsed(false);
+                }
+
                 menu.classList.remove("closed");
                 button.classList.add("open");
                 button.setAttribute("aria-expanded", "true");
+                saveGroupState(menuId, true);
                 return;
             }
 
@@ -461,6 +605,7 @@
 
             button.classList.toggle("open", !closed);
             button.setAttribute("aria-expanded", String(!closed));
+            saveGroupState(menuId, !closed);
         };
 
         button.addEventListener("click", toggleGroup);
@@ -561,7 +706,13 @@
         }
     }
 
-    document.querySelectorAll(messageSelector).forEach(initializeMessage);
+    function reloadPage() {
+        if (window.cibReload) {
+            window.cibReload();
+        } else {
+            window.location.reload();
+        }
+    }
 
     /*
      * Shared popup API.
@@ -652,600 +803,6 @@
     };
 
     /*
-     * Display server-side messages using the shared popup.
-     * Used by pages containing elements with data-shared-message.
-     */
-
-    document.querySelectorAll("[data-shared-message]").forEach(function (element) {
-        const message = element.getAttribute("data-shared-message");
-        const type = element.getAttribute("data-message-type") || "error";
-
-        if (
-            message &&
-            typeof window.showSharedMessage === "function"
-        ) {
-            window.showSharedMessage(type, message);
-        }
-
-        element.remove();
-    });
-
-    /*
-     * Personal Information page functionality
-     */
-
-    const personalDeleteOpen = document.querySelector(
-        "[data-personal-delete-open]"
-    );
-
-    if (personalDeleteOpen) {
-        personalDeleteOpen.addEventListener("click", function () {
-            const checkboxes = document.querySelectorAll(
-                '#deleteForm input[name="SelectedCodes"]:checked'
-            );
-
-            if (checkboxes.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one record to delete."
-                );
-                return;
-            }
-
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.style.display = "flex";
-                modal.setAttribute("aria-hidden", "false");
-            }
-        });
-    }
-
-    const personalDeleteConfirm = document.querySelector(
-        "[data-personal-delete-confirm]"
-    );
-
-    if (personalDeleteConfirm) {
-        personalDeleteConfirm.addEventListener("click", function () {
-            const form = document.getElementById("deleteForm");
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (form) {
-                if (modal) {
-                    modal.classList.add("hidden");
-                    modal.style.display = "none";
-                    modal.setAttribute("aria-hidden", "true");
-                }
-
-                form.requestSubmit();
-            }
-        });
-    }
-
-    const personalRefresh = document.querySelector("[data-personal-refresh]");
-
-    if (personalRefresh) {
-        personalRefresh.addEventListener("click", function () {
-            const searchForm = document.querySelector('form[method="get"]');
-
-            if (!searchForm) {
-                return;
-            }
-
-            const currentUrl = new URL(window.location.href);
-            const currentPageIndex = currentUrl.searchParams.get("PageIndex") || "1";
-
-            let pageIndexInput = searchForm.querySelector(
-                'input[name="PageIndex"]'
-            );
-
-            if (!pageIndexInput) {
-                pageIndexInput = document.createElement("input");
-                pageIndexInput.type = "hidden";
-                pageIndexInput.name = "PageIndex";
-                searchForm.appendChild(pageIndexInput);
-            }
-
-            pageIndexInput.value = currentPageIndex;
-
-            searchForm.requestSubmit();
-        });
-    }
-
-    /*
-     * Institution Information page functionality
-     */
-
-    const institutionDeleteOpen = document.querySelector(
-        "[data-institution-delete-open]"
-    );
-
-    if (institutionDeleteOpen) {
-        institutionDeleteOpen.addEventListener("click", function () {
-            const selected = document.querySelectorAll(
-                '#deleteForm input[name="SelectedCodes"]:checked'
-            );
-
-            if (selected.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one record to delete."
-                );
-                return;
-            }
-
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.style.display = "flex";
-                modal.setAttribute("aria-hidden", "false");
-            }
-        });
-    }
-
-    const institutionDeleteConfirm = document.querySelector(
-        "[data-institution-delete-confirm]"
-    );
-
-    if (institutionDeleteConfirm) {
-        institutionDeleteConfirm.addEventListener("click", function () {
-            const form = document.getElementById("deleteForm");
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (form) {
-                if (modal) {
-                    modal.classList.add("hidden");
-                    modal.style.display = "none";
-                    modal.setAttribute("aria-hidden", "true");
-                }
-
-                form.requestSubmit();
-            }
-        });
-    }
-
-    const institutionRefresh = document.querySelector(
-        "[data-institution-refresh]"
-    );
-
-    if (institutionRefresh) {
-        institutionRefresh.addEventListener("click", function () {
-            window.location.reload();
-        });
-    }
-
-    /*
-     * Owner Links page functionality
-     */
-
-    const ownerDeleteOpen = document.querySelector(
-        "[data-owner-delete-open]"
-    );
-
-    if (ownerDeleteOpen) {
-        ownerDeleteOpen.addEventListener("click", function () {
-            const checkboxes = document.querySelectorAll(
-                '#deleteForm input[name="SelectedLinks"]:checked'
-            );
-
-            if (checkboxes.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one owner link record before deleting."
-                );
-                return;
-            }
-
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.style.display = "flex";
-                modal.setAttribute("aria-hidden", "false");
-            }
-        });
-    }
-
-    const ownerDeleteConfirm = document.querySelector(
-        "[data-owner-delete-confirm]"
-    );
-
-    if (ownerDeleteConfirm) {
-        ownerDeleteConfirm.addEventListener("click", function () {
-            const form = document.getElementById("deleteForm");
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (form) {
-                if (modal) {
-                    modal.classList.add("hidden");
-                    modal.style.display = "none";
-                    modal.setAttribute("aria-hidden", "true");
-                }
-
-                form.requestSubmit();
-            }
-        });
-    }
-
-    const ownerRefresh = document.querySelector(
-        "[data-owner-refresh]"
-    );
-
-    if (ownerRefresh) {
-        ownerRefresh.addEventListener("click", function () {
-            window.location.reload();
-        });
-    }
-
-    /*
-     * Installment Contract page functionality
-     */
-
-    const installmentDeleteOpen = document.querySelector(
-        "[data-installment-delete-open]"
-    );
-
-    if (installmentDeleteOpen) {
-        installmentDeleteOpen.addEventListener("click", function () {
-            const form = document.getElementById("deleteContractsForm");
-
-            if (!form) {
-                return;
-            }
-
-            const selected = form.querySelectorAll(
-                'input[name="SelectedCodes"]:checked'
-            );
-
-            if (selected.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one record to delete."
-                );
-                return;
-            }
-
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.style.display = "flex";
-                modal.setAttribute("aria-hidden", "false");
-            }
-        });
-    }
-
-    const installmentDeleteConfirm = document.querySelector(
-        "[data-installment-delete-confirm]"
-    );
-
-    if (installmentDeleteConfirm) {
-        installmentDeleteConfirm.addEventListener("click", function () {
-            const form = document.getElementById("deleteContractsForm");
-            const modal = document.getElementById("deleteConfirmModal");
-
-            if (form) {
-                if (modal) {
-                    modal.classList.add("hidden");
-                    modal.style.display = "none";
-                    modal.setAttribute("aria-hidden", "true");
-                }
-
-                form.requestSubmit();
-            }
-        });
-    }
-
-    const installmentRefresh = document.querySelector(
-        "[data-installment-refresh]"
-    );
-
-    if (installmentRefresh) {
-        installmentRefresh.addEventListener("click", function () {
-            window.location.reload();
-        });
-    }
-
-    /*
-     * Non-Installment Contract page functionality
-     */
-
-    const nonInstallmentDeleteForm = document.getElementById("deleteContractsForm");
-    const nonInstallmentDeleteModal = document.getElementById("deleteConfirmModal");
-    const nonInstallmentConfirmButton = document.getElementById("confirmDeleteButton");
-    const nonInstallmentCancelButton = document.getElementById("cancelDeleteButton");
-
-    if (
-        nonInstallmentDeleteForm &&
-        nonInstallmentDeleteModal &&
-        nonInstallmentConfirmButton &&
-        nonInstallmentCancelButton
-    ) {
-        let deleteConfirmed = false;
-
-        function openNonInstallmentDeleteConfirmation() {
-            nonInstallmentDeleteModal.style.display = "flex";
-            nonInstallmentDeleteModal.style.removeProperty("display");
-            nonInstallmentDeleteModal.classList.add("show");
-            nonInstallmentConfirmButton.focus();
-        }
-
-        function closeNonInstallmentDeleteConfirmation() {
-            nonInstallmentDeleteModal.classList.remove("show");
-            nonInstallmentDeleteModal.style.display = "none";
-        }
-
-        nonInstallmentDeleteForm.addEventListener("submit", function (event) {
-            if (deleteConfirmed) {
-                return;
-            }
-
-            event.preventDefault();
-
-            const selected = nonInstallmentDeleteForm.querySelectorAll(
-                'input[name="SelectedCodes"]:checked'
-            );
-
-            if (selected.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one record to delete."
-                );
-
-                return;
-            }
-
-            openNonInstallmentDeleteConfirmation();
-        });
-
-        nonInstallmentConfirmButton.addEventListener("click", function () {
-            deleteConfirmed = true;
-            closeNonInstallmentDeleteConfirmation();
-            nonInstallmentDeleteForm.submit();
-        });
-
-        nonInstallmentCancelButton.addEventListener("click", function () {
-            closeNonInstallmentDeleteConfirmation();
-        });
-
-        nonInstallmentDeleteModal.addEventListener("click", function (event) {
-            if (event.target === nonInstallmentDeleteModal) {
-                closeNonInstallmentDeleteConfirmation();
-            }
-        });
-    }
-
-    document.querySelectorAll("[data-noninstallment-refresh]").forEach(function (button) {
-        button.addEventListener("click", function () {
-            location.reload();
-        });
-    });
-
-    /*
-     * Contract Links page functionality
-     */
-
-    const contractCodeInput = document.getElementById("fiContractCode");
-    const primaryCodeInput = document.getElementById("fiPrimaryCode");
-
-    if (contractCodeInput && primaryCodeInput) {
-        let lastLookupCode = "";
-        let lookupRequest = 0;
-        let lookupTimer = null;
-
-        async function lookupPrimaryCode() {
-            const contractCode = contractCodeInput.value.trim();
-
-            if (!contractCode) {
-                lookupRequest++;
-                lastLookupCode = "";
-                primaryCodeInput.value = "";
-                primaryCodeInput.setCustomValidity("");
-                return;
-            }
-
-            if (
-                contractCode === lastLookupCode &&
-                primaryCodeInput.value.trim() !== ""
-            ) {
-                return;
-            }
-
-            lastLookupCode = contractCode;
-
-            const currentRequest = ++lookupRequest;
-
-            primaryCodeInput.value = "";
-            primaryCodeInput.setCustomValidity("");
-
-            try {
-                const lookupUrl = new URL(
-                    contractCodeInput.dataset.primaryCodeLookupUrl,
-                    window.location.origin
-                );
-
-                lookupUrl.searchParams.set("contractCode", contractCode);
-
-                const response = await fetch(lookupUrl);
-
-                if (!response.ok) {
-                    throw new Error("The contract lookup request failed.");
-                }
-
-                const result = await response.json();
-
-                // Ignore an outdated response if the user has typed a new code.
-                if (currentRequest !== lookupRequest) {
-                    return;
-                }
-
-                if (result.success) {
-                    primaryCodeInput.value = result.primaryCode;
-                    primaryCodeInput.setCustomValidity("");
-                } else {
-                    lastLookupCode = "";
-
-                    primaryCodeInput.value = "";
-                    primaryCodeInput.setCustomValidity(
-                        result.message || "No matching contract was found."
-                    );
-
-                    primaryCodeInput.reportValidity();
-                }
-            } catch (error) {
-                if (currentRequest !== lookupRequest) {
-                    return;
-                }
-
-                lastLookupCode = "";
-
-                primaryCodeInput.value = "";
-                primaryCodeInput.setCustomValidity(
-                    "Unable to retrieve the primary code. Please try again."
-                );
-
-                primaryCodeInput.reportValidity();
-
-                console.error("Primary code lookup error:", error);
-            }
-        }
-
-        /*
-         * Automatically look up the primary code while typing.
-         * The short delay prevents unnecessary requests for every keystroke.
-         */
-
-        contractCodeInput.addEventListener("input", function () {
-            clearTimeout(lookupTimer);
-
-            const contractCode = contractCodeInput.value.trim();
-
-            // Invalidate any previous lookup response.
-            lookupRequest++;
-            lastLookupCode = "";
-
-            // Clear the previous primary code immediately.
-            primaryCodeInput.value = "";
-            primaryCodeInput.setCustomValidity("");
-
-            if (!contractCode) {
-                return;
-            }
-
-            lookupTimer = setTimeout(function () {
-                lookupPrimaryCode();
-            }, 300);
-        });
-
-        /*
-         * If the user leaves the field before the delay finishes,
-         * perform the lookup immediately.
-         */
-
-        contractCodeInput.addEventListener("blur", function () {
-            clearTimeout(lookupTimer);
-            lookupPrimaryCode();
-        });
-    }
-
-    const contractLinksDeleteForm = document.getElementById("deleteLinksForm");
-    const contractLinksDeleteModal = document.getElementById("deleteConfirmModal");
-
-    const contractLinksDeleteOpenButton = document.querySelector(
-        "[data-contract-links-delete-open]"
-    );
-
-    const contractLinksDeleteConfirmButton = document.querySelector(
-        "[data-contract-links-delete-confirm]"
-    );
-
-    if (
-        contractLinksDeleteForm &&
-        contractLinksDeleteModal &&
-        contractLinksDeleteOpenButton &&
-        contractLinksDeleteConfirmButton
-    ) {
-        function openContractLinksDeleteConfirmation() {
-            const selected = contractLinksDeleteForm.querySelectorAll(
-                'input[name="SelectedLinks"]:checked'
-            );
-
-            if (selected.length === 0) {
-                window.showSharedMessage(
-                    "warning",
-                    "Please select at least one record to delete."
-                );
-                return;
-            }
-
-            contractLinksDeleteModal.classList.remove("hidden");
-            contractLinksDeleteModal.style.display = "flex";
-            contractLinksDeleteModal.setAttribute("aria-hidden", "false");
-
-            contractLinksDeleteConfirmButton.focus();
-        }
-
-        function closeContractLinksDeleteConfirmation() {
-            contractLinksDeleteModal.classList.add("hidden");
-            contractLinksDeleteModal.style.display = "none";
-            contractLinksDeleteModal.setAttribute("aria-hidden", "true");
-        }
-
-        contractLinksDeleteOpenButton.addEventListener("click", function () {
-            openContractLinksDeleteConfirmation();
-        });
-
-        contractLinksDeleteConfirmButton.addEventListener("click", function () {
-            closeContractLinksDeleteConfirmation();
-            contractLinksDeleteForm.requestSubmit();
-        });
-
-        contractLinksDeleteModal.addEventListener("click", function (event) {
-            if (event.target === contractLinksDeleteModal) {
-                closeContractLinksDeleteConfirmation();
-            }
-        });
-    }
-
-    const contractLinksRefresh = document.querySelector(
-        "[data-contract-links-refresh]"
-    );
-
-    if (contractLinksRefresh) {
-        contractLinksRefresh.addEventListener("click", function () {
-            window.location.reload();
-        });
-    }
-
-    /*
-     * Data tables (all pages)
-     *
-     * Every table that has header cells is placed in a .table-scroll box.
-     * When the window is narrow only the table slides sideways (scrollbar
-     * right under the table); the count, buttons and pagination below it
-     * stay in place. Owner Links already has its own box, so it is left as is.
-     */
-
-    document.querySelectorAll(".content table").forEach(function (table) {
-        if (
-            !table.querySelector("th") ||
-            table.parentElement.closest("table") ||
-            table.closest(
-                ".table-scroll, .owner-record-table-wrapper, .error-table-container"
-            )
-        ) {
-            return;
-        }
-
-        const box = document.createElement("div");
-        box.className = "table-scroll";
-        table.parentNode.insertBefore(box, table);
-        box.appendChild(table);
-    });
-
-    /*
      * Date fields (all pages)
      *
      * An unset date arrives from the server as 0001-01-01 (the minimum date),
@@ -1267,8 +824,6 @@
             }
         );
     }
-
-    clearUnsetDates(document);
 
     // Back/forward navigation can restore the page from the browser cache.
     window.addEventListener("pageshow", function (event) {
@@ -1320,156 +875,1044 @@
         );
     });
 
-    /*
-     * Delete confirmation: backdrop and Cancel close it.
-     * Yes, Delete is handled by the page-specific confirmation handler.
-     */
+    function initPage() {
+        document.querySelectorAll(messageSelector).forEach(initializeMessage);
 
-    const deleteModal = document.getElementById("deleteConfirmModal");
+        /*
+         * Display server-side messages using the shared popup.
+         * Used by pages containing elements with data-shared-message.
+         */
 
-    if (deleteModal) {
-        deleteModal.querySelectorAll(
-            ".confirm-cancel, [data-delete-cancel]"
-        ).forEach(function (button) {
-            button.addEventListener("click", function (event) {
-                event.preventDefault();
-                deleteModal.classList.add("hidden");
-                deleteModal.style.display = "none";
-                deleteModal.setAttribute("aria-hidden", "true");
-            });
-        });
+        document.querySelectorAll("[data-shared-message]").forEach(function (element) {
+            const message = element.getAttribute("data-shared-message");
+            const type = element.getAttribute("data-message-type") || "error";
 
-        deleteModal.addEventListener("click", function (event) {
-            if (event.target === deleteModal) {
-                deleteModal.classList.add("hidden");
-                deleteModal.style.display = "none";
-                deleteModal.setAttribute("aria-hidden", "true");
+            if (
+                message &&
+                typeof window.showSharedMessage === "function"
+            ) {
+                window.showSharedMessage(type, message);
             }
+
+            element.remove();
         });
-    }
 
-    /*
-     * Month End Process page functionality
-     */
+        /*
+         * Personal Information page functionality
+         */
 
-    const monthEndPage = document.querySelector(".month-end-page");
-
-    if (monthEndPage) {
-        const monthEndSteps = [
-            { handler: "LockSubjects", button: "btnStepLockSubjects" },
-            { handler: "LockLinks", button: "btnStepLockLinks" },
-            { handler: "ClearErrors", button: "btnStepErrorList" },
-            { handler: "TerminateTMTAContracts", button: "btnStepTerminateContracts" }
-        ];
-
-        const monthEndToken = monthEndPage.querySelector(
-            'input[name="__RequestVerificationToken"]'
+        const personalDeleteOpen = document.querySelector(
+            "[data-personal-delete-open]"
         );
-        const startAllButton = document.getElementById("btnStartAll");
-        let monthEndRunning = false;
 
-        function setMonthEndStatus(step, state, text) {
-            const button = document.getElementById(step.button);
-            const cell = button ? button.closest("tr").querySelector(".me-status") : null;
+        if (personalDeleteOpen) {
+            personalDeleteOpen.addEventListener("click", function () {
+                const checkboxes = document.querySelectorAll(
+                    '#deleteForm input[name="SelectedCodes"]:checked'
+                );
 
-            if (cell) {
-                cell.dataset.state = state;
-                cell.textContent = text;
-            }
-        }
+                if (checkboxes.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one record to delete."
+                    );
+                    return;
+                }
 
-        function refreshMonthEndButtons() {
-            let pending = 0;
+                const modal = document.getElementById("deleteConfirmModal");
 
-            monthEndSteps.forEach(function (step) {
-                const button = document.getElementById(step.button);
-                const cell = button.closest("tr").querySelector(".me-status");
-                const done = cell.dataset.state === "done";
-
-                button.disabled = monthEndRunning || done;
-
-                if (!done) {
-                    pending++;
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.style.display = "flex";
+                    modal.setAttribute("aria-hidden", "false");
                 }
             });
-
-            if (startAllButton) {
-                startAllButton.disabled = monthEndRunning || pending === 0;
-            }
         }
 
-        async function runMonthEndStep(step) {
-            setMonthEndStatus(step, "processing", "Processing...");
+        const personalDeleteConfirm = document.querySelector(
+            "[data-personal-delete-confirm]"
+        );
 
-            try {
-                const response = await fetch(
-                    window.location.pathname + "?handler=" + step.handler,
-                    {
-                        method: "POST",
-                        credentials: "same-origin",
-                        headers: {
-                            "RequestVerificationToken": monthEndToken ? monthEndToken.value : "",
-                            "X-Requested-With": "XMLHttpRequest"
-                        }
+        if (personalDeleteConfirm) {
+            personalDeleteConfirm.addEventListener("click", function () {
+                const form = document.getElementById("deleteForm");
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (form) {
+                    if (modal) {
+                        modal.classList.add("hidden");
+                        modal.style.display = "none";
+                        modal.setAttribute("aria-hidden", "true");
                     }
-                );
 
-                if (!response.ok) {
-                    throw new Error("The request failed (" + response.status + ").");
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        const personalRefresh = document.querySelector("[data-personal-refresh]");
+
+        if (personalRefresh) {
+            personalRefresh.addEventListener("click", function () {
+                const searchForm = document.querySelector('form[method="get"]');
+
+                if (!searchForm) {
+                    return;
                 }
 
-                const result = await response.json();
+                const currentUrl = new URL(window.location.href);
+                const currentPageIndex = currentUrl.searchParams.get("PageIndex") || "1";
 
-                setMonthEndStatus(
-                    step,
-                    result.success ? "done" : "error",
-                    result.message || (result.success ? "Done." : "Error!")
+                let pageIndexInput = searchForm.querySelector(
+                    'input[name="PageIndex"]'
                 );
 
-                return !!result.success;
-            } catch (error) {
-                console.error("Month end step error:", error);
-                setMonthEndStatus(step, "error", "Error!");
-                return false;
-            }
+                if (!pageIndexInput) {
+                    pageIndexInput = document.createElement("input");
+                    pageIndexInput.type = "hidden";
+                    pageIndexInput.name = "PageIndex";
+                    searchForm.appendChild(pageIndexInput);
+                }
+
+                pageIndexInput.value = currentPageIndex;
+
+                searchForm.requestSubmit();
+            });
         }
 
-        async function runMonthEndSteps(steps) {
-            if (monthEndRunning) {
+        /*
+         * Institution Information page functionality
+         */
+
+        const institutionDeleteOpen = document.querySelector(
+            "[data-institution-delete-open]"
+        );
+
+        if (institutionDeleteOpen) {
+            institutionDeleteOpen.addEventListener("click", function () {
+                const selected = document.querySelectorAll(
+                    '#deleteForm input[name="SelectedCodes"]:checked'
+                );
+
+                if (selected.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one record to delete."
+                    );
+                    return;
+                }
+
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.style.display = "flex";
+                    modal.setAttribute("aria-hidden", "false");
+                }
+            });
+        }
+
+        const institutionDeleteConfirm = document.querySelector(
+            "[data-institution-delete-confirm]"
+        );
+
+        if (institutionDeleteConfirm) {
+            institutionDeleteConfirm.addEventListener("click", function () {
+                const form = document.getElementById("deleteForm");
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (form) {
+                    if (modal) {
+                        modal.classList.add("hidden");
+                        modal.style.display = "none";
+                        modal.setAttribute("aria-hidden", "true");
+                    }
+
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        const institutionRefresh = document.querySelector(
+            "[data-institution-refresh]"
+        );
+
+        if (institutionRefresh) {
+            institutionRefresh.addEventListener("click", function () {
+                reloadPage();
+            });
+        }
+
+        /*
+         * Owner Links page functionality
+         */
+
+        const ownerDeleteOpen = document.querySelector(
+            "[data-owner-delete-open]"
+        );
+
+        if (ownerDeleteOpen) {
+            ownerDeleteOpen.addEventListener("click", function () {
+                const checkboxes = document.querySelectorAll(
+                    '#deleteForm input[name="SelectedLinks"]:checked'
+                );
+
+                if (checkboxes.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one owner link record before deleting."
+                    );
+                    return;
+                }
+
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.style.display = "flex";
+                    modal.setAttribute("aria-hidden", "false");
+                }
+            });
+        }
+
+        const ownerDeleteConfirm = document.querySelector(
+            "[data-owner-delete-confirm]"
+        );
+
+        if (ownerDeleteConfirm) {
+            ownerDeleteConfirm.addEventListener("click", function () {
+                const form = document.getElementById("deleteForm");
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (form) {
+                    if (modal) {
+                        modal.classList.add("hidden");
+                        modal.style.display = "none";
+                        modal.setAttribute("aria-hidden", "true");
+                    }
+
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        const ownerRefresh = document.querySelector(
+            "[data-owner-refresh]"
+        );
+
+        if (ownerRefresh) {
+            ownerRefresh.addEventListener("click", function () {
+                reloadPage();
+            });
+        }
+
+        /*
+         * Installment Contract page functionality
+         */
+
+        const installmentDeleteOpen = document.querySelector(
+            "[data-installment-delete-open]"
+        );
+
+        if (installmentDeleteOpen) {
+            installmentDeleteOpen.addEventListener("click", function () {
+                const form = document.getElementById("deleteContractsForm");
+
+                if (!form) {
+                    return;
+                }
+
+                const selected = form.querySelectorAll(
+                    'input[name="SelectedCodes"]:checked'
+                );
+
+                if (selected.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one record to delete."
+                    );
+                    return;
+                }
+
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.style.display = "flex";
+                    modal.setAttribute("aria-hidden", "false");
+                }
+            });
+        }
+
+        const installmentDeleteConfirm = document.querySelector(
+            "[data-installment-delete-confirm]"
+        );
+
+        if (installmentDeleteConfirm) {
+            installmentDeleteConfirm.addEventListener("click", function () {
+                const form = document.getElementById("deleteContractsForm");
+                const modal = document.getElementById("deleteConfirmModal");
+
+                if (form) {
+                    if (modal) {
+                        modal.classList.add("hidden");
+                        modal.style.display = "none";
+                        modal.setAttribute("aria-hidden", "true");
+                    }
+
+                    form.requestSubmit();
+                }
+            });
+        }
+
+        const installmentRefresh = document.querySelector(
+            "[data-installment-refresh]"
+        );
+
+        if (installmentRefresh) {
+            installmentRefresh.addEventListener("click", function () {
+                reloadPage();
+            });
+        }
+
+        /*
+         * Non-Installment Contract page functionality
+         */
+
+        const nonInstallmentDeleteForm = document.getElementById("deleteContractsForm");
+        const nonInstallmentDeleteModal = document.getElementById("deleteConfirmModal");
+        const nonInstallmentConfirmButton = document.getElementById("confirmDeleteButton");
+        const nonInstallmentCancelButton = document.getElementById("cancelDeleteButton");
+
+        if (
+            nonInstallmentDeleteForm &&
+            nonInstallmentDeleteModal &&
+            nonInstallmentConfirmButton &&
+            nonInstallmentCancelButton
+        ) {
+            let deleteConfirmed = false;
+
+            function openNonInstallmentDeleteConfirmation() {
+                nonInstallmentDeleteModal.style.display = "flex";
+                nonInstallmentDeleteModal.style.removeProperty("display");
+                nonInstallmentDeleteModal.classList.add("show");
+                nonInstallmentConfirmButton.focus();
+            }
+
+            function closeNonInstallmentDeleteConfirmation() {
+                nonInstallmentDeleteModal.classList.remove("show");
+                nonInstallmentDeleteModal.style.display = "none";
+            }
+
+            nonInstallmentDeleteForm.addEventListener("submit", function (event) {
+                if (deleteConfirmed) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const selected = nonInstallmentDeleteForm.querySelectorAll(
+                    'input[name="SelectedCodes"]:checked'
+                );
+
+                if (selected.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one record to delete."
+                    );
+
+                    return;
+                }
+
+                openNonInstallmentDeleteConfirmation();
+            });
+
+            nonInstallmentConfirmButton.addEventListener("click", function () {
+                deleteConfirmed = true;
+                closeNonInstallmentDeleteConfirmation();
+                nonInstallmentDeleteForm.requestSubmit();
+            });
+
+            nonInstallmentCancelButton.addEventListener("click", function () {
+                closeNonInstallmentDeleteConfirmation();
+            });
+
+            nonInstallmentDeleteModal.addEventListener("click", function (event) {
+                if (event.target === nonInstallmentDeleteModal) {
+                    closeNonInstallmentDeleteConfirmation();
+                }
+            });
+        }
+
+        document.querySelectorAll("[data-noninstallment-refresh]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                reloadPage();
+            });
+        });
+
+        /*
+         * Contract Links page functionality
+         */
+
+        const contractCodeInput = document.getElementById("fiContractCode");
+        const primaryCodeInput = document.getElementById("fiPrimaryCode");
+
+        if (contractCodeInput && primaryCodeInput) {
+            let lastLookupCode = "";
+            let lookupRequest = 0;
+            let lookupTimer = null;
+
+            async function lookupPrimaryCode() {
+                const contractCode = contractCodeInput.value.trim();
+
+                if (!contractCode) {
+                    lookupRequest++;
+                    lastLookupCode = "";
+                    primaryCodeInput.value = "";
+                    primaryCodeInput.setCustomValidity("");
+                    return;
+                }
+
+                if (
+                    contractCode === lastLookupCode &&
+                    primaryCodeInput.value.trim() !== ""
+                ) {
+                    return;
+                }
+
+                lastLookupCode = contractCode;
+
+                const currentRequest = ++lookupRequest;
+
+                primaryCodeInput.value = "";
+                primaryCodeInput.setCustomValidity("");
+
+                try {
+                    const lookupUrl = new URL(
+                        contractCodeInput.dataset.primaryCodeLookupUrl,
+                        window.location.origin
+                    );
+
+                    lookupUrl.searchParams.set("contractCode", contractCode);
+
+                    const response = await fetch(lookupUrl);
+
+                    if (!response.ok) {
+                        throw new Error("The contract lookup request failed.");
+                    }
+
+                    const result = await response.json();
+
+                    // Ignore an outdated response if the user has typed a new code.
+                    if (currentRequest !== lookupRequest) {
+                        return;
+                    }
+
+                    if (result.success) {
+                        primaryCodeInput.value = result.primaryCode;
+                        primaryCodeInput.setCustomValidity("");
+                    } else {
+                        lastLookupCode = "";
+
+                        primaryCodeInput.value = "";
+                        primaryCodeInput.setCustomValidity(
+                            result.message || "No matching contract was found."
+                        );
+
+                        primaryCodeInput.reportValidity();
+                    }
+                } catch (error) {
+                    if (currentRequest !== lookupRequest) {
+                        return;
+                    }
+
+                    lastLookupCode = "";
+
+                    primaryCodeInput.value = "";
+                    primaryCodeInput.setCustomValidity(
+                        "Unable to retrieve the primary code. Please try again."
+                    );
+
+                    primaryCodeInput.reportValidity();
+
+                    console.error("Primary code lookup error:", error);
+                }
+            }
+
+            /*
+             * Automatically look up the primary code while typing.
+             * The short delay prevents unnecessary requests for every keystroke.
+             */
+
+            contractCodeInput.addEventListener("input", function () {
+                clearTimeout(lookupTimer);
+
+                const contractCode = contractCodeInput.value.trim();
+
+                // Invalidate any previous lookup response.
+                lookupRequest++;
+                lastLookupCode = "";
+
+                // Clear the previous primary code immediately.
+                primaryCodeInput.value = "";
+                primaryCodeInput.setCustomValidity("");
+
+                if (!contractCode) {
+                    return;
+                }
+
+                lookupTimer = setTimeout(function () {
+                    lookupPrimaryCode();
+                }, 300);
+            });
+
+            /*
+             * If the user leaves the field before the delay finishes,
+             * perform the lookup immediately.
+             */
+
+            contractCodeInput.addEventListener("blur", function () {
+                clearTimeout(lookupTimer);
+                lookupPrimaryCode();
+            });
+        }
+
+        const contractLinksDeleteForm = document.getElementById("deleteLinksForm");
+        const contractLinksDeleteModal = document.getElementById("deleteConfirmModal");
+
+        const contractLinksDeleteOpenButton = document.querySelector(
+            "[data-contract-links-delete-open]"
+        );
+
+        const contractLinksDeleteConfirmButton = document.querySelector(
+            "[data-contract-links-delete-confirm]"
+        );
+
+        if (
+            contractLinksDeleteForm &&
+            contractLinksDeleteModal &&
+            contractLinksDeleteOpenButton &&
+            contractLinksDeleteConfirmButton
+        ) {
+            function openContractLinksDeleteConfirmation() {
+                const selected = contractLinksDeleteForm.querySelectorAll(
+                    'input[name="SelectedLinks"]:checked'
+                );
+
+                if (selected.length === 0) {
+                    window.showSharedMessage(
+                        "warning",
+                        "Please select at least one record to delete."
+                    );
+                    return;
+                }
+
+                contractLinksDeleteModal.classList.remove("hidden");
+                contractLinksDeleteModal.style.display = "flex";
+                contractLinksDeleteModal.setAttribute("aria-hidden", "false");
+
+                contractLinksDeleteConfirmButton.focus();
+            }
+
+            function closeContractLinksDeleteConfirmation() {
+                contractLinksDeleteModal.classList.add("hidden");
+                contractLinksDeleteModal.style.display = "none";
+                contractLinksDeleteModal.setAttribute("aria-hidden", "true");
+            }
+
+            contractLinksDeleteOpenButton.addEventListener("click", function () {
+                openContractLinksDeleteConfirmation();
+            });
+
+            contractLinksDeleteConfirmButton.addEventListener("click", function () {
+                closeContractLinksDeleteConfirmation();
+                contractLinksDeleteForm.requestSubmit();
+            });
+
+            contractLinksDeleteModal.addEventListener("click", function (event) {
+                if (event.target === contractLinksDeleteModal) {
+                    closeContractLinksDeleteConfirmation();
+                }
+            });
+        }
+
+        const contractLinksRefresh = document.querySelector(
+            "[data-contract-links-refresh]"
+        );
+
+        if (contractLinksRefresh) {
+            contractLinksRefresh.addEventListener("click", function () {
+                reloadPage();
+            });
+        }
+
+        /*
+         * Data tables (all pages)
+         *
+         * Every table that has header cells is placed in a .table-scroll box.
+         * When the window is narrow only the table slides sideways (scrollbar
+         * right under the table); the count, buttons and pagination below it
+         * stay in place. Owner Links already has its own box, so it is left as is.
+         */
+
+        document.querySelectorAll(".content table").forEach(function (table) {
+            if (
+                !table.querySelector("th") ||
+                table.parentElement.closest("table") ||
+                table.closest(
+                    ".table-scroll, .owner-record-table-wrapper, .error-table-container"
+                )
+            ) {
                 return;
             }
 
-            monthEndRunning = true;
-            refreshMonthEndButtons();
-
-            for (let i = 0; i < steps.length; i++) {
-                const succeeded = await runMonthEndStep(steps[i]);
-
-                if (!succeeded) {
-                    break; // Start All stops at the first failed step
-                }
-            }
-
-            monthEndRunning = false;
-            refreshMonthEndButtons();
-        }
-
-        monthEndSteps.forEach(function (step) {
-            document.getElementById(step.button).addEventListener("click", function () {
-                runMonthEndSteps([step]);
-            });
+            const box = document.createElement("div");
+            box.className = "table-scroll";
+            table.parentNode.insertBefore(box, table);
+            box.appendChild(table);
         });
 
-        if (startAllButton) {
-            startAllButton.addEventListener("click", function () {
-                // skip steps that already finished
-                runMonthEndSteps(monthEndSteps.filter(function (step) {
-                    const button = document.getElementById(step.button);
-                    return button.closest("tr").querySelector(".me-status").dataset.state !== "done";
-                }));
+        clearUnsetDates(document);
+
+        /*
+         * Delete confirmation: backdrop and Cancel close it.
+         * Yes, Delete is handled by the page-specific confirmation handler.
+         */
+
+        const deleteModal = document.getElementById("deleteConfirmModal");
+
+        if (deleteModal) {
+            deleteModal.querySelectorAll(
+                ".confirm-cancel, [data-delete-cancel]"
+            ).forEach(function (button) {
+                button.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    deleteModal.classList.add("hidden");
+                    deleteModal.style.display = "none";
+                    deleteModal.setAttribute("aria-hidden", "true");
+                });
+            });
+
+            deleteModal.addEventListener("click", function (event) {
+                if (event.target === deleteModal) {
+                    deleteModal.classList.add("hidden");
+                    deleteModal.style.display = "none";
+                    deleteModal.setAttribute("aria-hidden", "true");
+                }
             });
         }
     }
+
+    /*
+     * Page navigation without reloading the layout
+     *
+     * The header, the info bar, the menu and the footer are loaded once.
+     * Links and forms inside the menu and the page ask the server for the
+     * next page in the background and only the page area (.content) is
+     * replaced. Table paging keeps the scroll position, so only the table
+     * seems to change. The browser's Back / Forward buttons work as usual.
+     *
+     * Not handled here (the browser does them as before): Logout, downloads
+     * and exports, links that open in a new tab, and answers that are not a
+     * page of this layout (for example the login page after a time out).
+     */
+
+    const nav = { controller: null, posting: false, loadingTimer: null, hideTimer: null };
+    const progressBar = document.createElement("div");
+
+    progressBar.className = "nav-progress";
+    progressBar.setAttribute("aria-hidden", "true");
+
+    const progressHost = document.querySelector(".wrapper");
+
+    if (progressHost) {
+        progressHost.appendChild(progressBar);
+    }
+
+    function startProgress() {
+        window.clearTimeout(nav.hideTimer);
+        progressBar.classList.remove("done");
+        progressBar.classList.remove("run");
+        void progressBar.offsetWidth; // restart the animation
+        progressBar.classList.add("run");
+
+        window.clearTimeout(nav.loadingTimer);
+
+        // a quick answer does not flash; a slow one dims the page a little
+        nav.loadingTimer = window.setTimeout(function () {
+            if (contentArea) {
+                contentArea.classList.add("is-loading");
+                contentArea.setAttribute("aria-busy", "true");
+            }
+        }, 160);
+    }
+
+    function stopProgress() {
+        window.clearTimeout(nav.loadingTimer);
+
+        if (contentArea) {
+            contentArea.classList.remove("is-loading");
+            contentArea.removeAttribute("aria-busy");
+        }
+
+        progressBar.classList.add("done");
+
+        nav.hideTimer = window.setTimeout(function () {
+            progressBar.classList.remove("run");
+            progressBar.classList.remove("done");
+        }, 350);
+    }
+
+    function sameOriginUrl(href) {
+        try {
+            const url = new URL(href, window.location.href);
+            return url.origin === window.location.origin ? url : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function isDownloadLike(text) {
+        return /download|export/i.test(text || "");
+    }
+
+    // <script> tags that arrive with the new page must be started again
+    function activateScripts(root) {
+        root.querySelectorAll("script").forEach(function (old) {
+            const script = document.createElement("script");
+
+            Array.prototype.forEach.call(old.attributes, function (attribute) {
+                script.setAttribute(attribute.name, attribute.value);
+            });
+
+            script.text = old.textContent;
+            script.async = false;
+            old.parentNode.replaceChild(script, old);
+        });
+    }
+
+    async function saveDownloadedFile(response) {
+        const blob = await response.blob();
+        const disposition = response.headers.get("content-disposition") || "";
+        const found = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+        let name = "download";
+
+        if (found) {
+            try {
+                name = decodeURIComponent(found[1]);
+            } catch (error) {
+                name = found[1];
+            }
+        }
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.setTimeout(function () {
+            URL.revokeObjectURL(link.href);
+        }, 10000);
+    }
+
+    // options: method, body, history ("push" | "replace" | null), keepScroll
+    async function loadPage(url, options) {
+        options = options || {};
+
+        const method = (options.method || "GET").toUpperCase();
+
+        if (!contentArea) {
+            if (method === "GET") {
+                window.location.assign(url);
+            }
+            return;
+        }
+
+        if (method !== "GET" && nav.posting) {
+            return; // a save is already on its way
+        }
+
+        if (nav.controller) {
+            nav.controller.abort();
+        }
+
+        const controller = new AbortController();
+        nav.controller = controller;
+        nav.posting = method !== "GET";
+
+        startProgress();
+
+        let response;
+
+        try {
+            response = await fetch(url, {
+                method: method,
+                body: options.body,
+                credentials: "same-origin",
+                cache: method === "GET" ? "no-store" : "default",
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+                signal: controller.signal
+            });
+        } catch (error) {
+            if (nav.controller === controller) {
+                nav.controller = null;
+                nav.posting = false;
+                stopProgress();
+            }
+
+            if (!error || error.name !== "AbortError") {
+                window.showSharedMessage(
+                    "error",
+                    "The page could not be loaded. Please check your connection and try again."
+                );
+            }
+            return;
+        }
+
+        const finalUrl = new URL(response.url, window.location.href);
+        const type = (response.headers.get("content-type") || "").toLowerCase();
+
+        function finish() {
+            if (nav.controller === controller) {
+                nav.controller = null;
+                nav.posting = false;
+                stopProgress();
+            }
+        }
+
+        // a file instead of a page
+        if (type.indexOf("text/html") === -1) {
+            if (method === "GET") {
+                controller.abort();
+                finish();
+                window.location.assign(finalUrl.href);
+                return;
+            }
+
+            try {
+                await saveDownloadedFile(response);
+            } catch (error) {
+                window.showSharedMessage("error", "The file could not be downloaded. Please try again.");
+            }
+
+            finish();
+            return;
+        }
+
+        let text;
+
+        try {
+            text = await response.text();
+        } catch (error) {
+            finish();
+
+            if (!error || error.name !== "AbortError") {
+                window.showSharedMessage(
+                    "error",
+                    "The page could not be loaded. Please check your connection and try again."
+                );
+            }
+            return;
+        }
+
+        if (nav.controller !== controller) {
+            return; // a newer request has taken over
+        }
+
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        const fresh = doc.querySelector(".wrapper > .content");
+
+        // another layout (login page, plain error page): let the browser show it
+        if (!fresh || !doc.getElementById("sidebar")) {
+            nav.controller = null;
+            nav.posting = false;
+            window.location.assign(finalUrl.href);
+            return;
+        }
+
+        if (typeof window.cibClosePanels === "function") {
+            window.cibClosePanels();
+        }
+
+        document.querySelectorAll(".shared-dynamic-message").forEach(function (popup) {
+            popup.remove();
+        });
+
+        const previousScroll = contentArea.scrollTop;
+
+        if (doc.title) {
+            document.title = doc.title;
+        }
+
+        if (options.history) {
+            const samePlace = finalUrl.href === window.location.href;
+
+            if (options.history === "push" && !samePlace) {
+                window.history.pushState({ cib: true }, "", finalUrl.href);
+            } else {
+                window.history.replaceState({ cib: true }, "", finalUrl.href);
+            }
+        }
+
+        contentArea.innerHTML = fresh.innerHTML;
+        activateScripts(contentArea);
+        contentArea.scrollTop = options.keepScroll ? previousScroll : 0;
+
+        // a soft fade-in; table paging stays still
+        contentArea.classList.remove("page-enter");
+
+        if (!options.keepScroll) {
+            void contentArea.offsetWidth;
+            contentArea.classList.add("page-enter");
+        }
+
+        highlightMenu();
+
+        // starts the page code again (messages, delete dialogs, dates, ...)
+        document.dispatchEvent(new Event("DOMContentLoaded"));
+
+        if (typeof window.cibEnhanceDates === "function") {
+            window.cibEnhanceDates();
+        }
+
+        finish();
+
+        if (!options.keepScroll) {
+            contentArea.setAttribute("tabindex", "-1");
+            contentArea.focus({ preventScroll: true });
+        }
+    }
+
+    window.cibReload = function () {
+        loadPage(window.location.href, { history: "replace", keepScroll: true });
+    };
+
+    window.cibNavigate = function (url) {
+        loadPage(url, { history: "push" });
+    };
+
+    if (contentArea) {
+        window.history.replaceState({ cib: true }, "", window.location.href);
+
+        document.addEventListener("click", function (event) {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+            ) {
+                return;
+            }
+
+            const link = event.target.closest ? event.target.closest("a[href]") : null;
+
+            if (!link || !link.closest(".wrapper")) {
+                return;
+            }
+
+            if (
+                (link.target && link.target !== "_self") ||
+                link.hasAttribute("download") ||
+                link.hasAttribute("data-no-ajax")
+            ) {
+                return;
+            }
+
+            const raw = link.getAttribute("href");
+
+            if (!raw || raw.charAt(0) === "#" || /^(javascript|mailto|tel):/i.test(raw)) {
+                return;
+            }
+
+            const url = sameOriginUrl(link.href);
+
+            if (
+                !url ||
+                isDownloadLike(url.pathname + url.search) ||
+                /\/(logout|login)(\/|$)/i.test(url.pathname) ||
+                /\.[a-z0-9]{2,5}$/i.test(url.pathname)
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            // table paging stays where it is on the page
+            const paging = !!link.closest(".pagination, [class*='pagination']");
+
+            loadPage(url.href, { history: "push", keepScroll: paging });
+        });
+
+        // runs after the date restore above, so the real values are sent
+        document.addEventListener("submit", function (event) {
+            const form = event.target;
+
+            if (
+                event.defaultPrevented ||
+                !form ||
+                form.tagName !== "FORM" ||
+                !form.closest(".wrapper") ||
+                (form.target && form.target !== "_self") ||
+                form.hasAttribute("data-no-ajax")
+            ) {
+                return;
+            }
+
+            const submitter = event.submitter || null;
+            const method = (
+                (submitter && submitter.getAttribute("formmethod")) ||
+                form.getAttribute("method") ||
+                "get"
+            ).toUpperCase();
+
+            const action =
+                (submitter && submitter.getAttribute("formaction")) ||
+                form.getAttribute("action") ||
+                window.location.href;
+
+            const url = sameOriginUrl(action);
+
+            if (!url || (method !== "GET" && method !== "POST")) {
+                return;
+            }
+
+            const hint = url.pathname + url.search + " " +
+                (submitter ? (submitter.id || "") + " " + (submitter.name || "") + " " + (submitter.value || "") : "");
+
+            if (isDownloadLike(hint)) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const data = submitter ? new FormData(form, submitter) : new FormData(form);
+
+            if (method === "GET") {
+                const params = new URLSearchParams();
+
+                data.forEach(function (value, key) {
+                    if (typeof value === "string") {
+                        params.append(key, value);
+                    }
+                });
+
+                url.search = params.toString();
+                loadPage(url.href, { history: "push" });
+            } else {
+                loadPage(url.href, { method: "POST", body: data, history: "push" });
+            }
+        });
+
+        window.addEventListener("popstate", function (event) {
+            if (event.state && event.state.cib) {
+                loadPage(window.location.href, { history: null });
+            }
+        });
+    }
+
+    window.cibInitPage = initPage;
+    initPage();
 
 });
 
@@ -1621,7 +2064,7 @@
         function addOption(opt) {
             var node = el("div", "cd-opt");
             node.setAttribute("role", "option");
-            node.appendChild(el("span", "", opt.text === "" ? " " : opt.text));
+            node.appendChild(el("span", "", opt.text === "" ? " " : opt.text));
 
             if (opt.value === "") { node.classList.add("cd-placeholder"); }
             if (opt.disabled) { node.classList.add("cd-disabled"); }
@@ -2378,6 +2821,10 @@
             if (input._cdProxy) { input._cdProxy._cdSync(); }
         });
     }
+
+    // used by the page navigation in the first part of this file
+    window.cibEnhanceDates = enhanceDates;
+    window.cibClosePanels = function () { closeCurrent(false); };
 
     // runs after the page's own start-up code (which empties 0001-01-01 dates)
     if (document.readyState === "loading") {
